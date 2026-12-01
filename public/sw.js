@@ -2,7 +2,7 @@
 // sans unregister manuel), réseau puis cache pour les données précalculées, et
 // aucune interception des autres domaines (APIs, tuiles, mesure d'audience).
 // Bump VERSION à chaque release pour invalider le cache.
-const VERSION = 'octane-v63';
+const VERSION = 'octane-v64';
 // URL canoniques, sans « .html » : Cloudflare redirige /page.html vers /page,
 // et une réponse redirigée mise en cache ne peut pas servir une navigation.
 const SHELL = [
@@ -25,7 +25,10 @@ const SHELL = [
   './electrique.css',
   './electrique.js',
   './ev-tarifs.js',
+  './tempo.js',
   './borne-maison',
+  './borne-maison.css',
+  './borne-maison.js',
   './comment-ca-marche',
   './comment-ca-marche.css',
   './comment-ca-marche.js',

@@ -998,6 +998,23 @@ function doSearch() {
 }
 $searchBtn.addEventListener('click', doSearch);
 
+// ===== Couleur Tempo en cours (encart « Borne maison ? ») =====
+// « Tempo : Blanc » plutôt qu'« aujourd'hui » : entre minuit et 6 h, la
+// couleur qui s'applique est celle de la veille (tempo.js). Sans réponse du
+// service, l'encart reste tel quel.
+const $tempoChip = document.getElementById('tempoChip');
+function renderTempoChip(data) {
+  const slot = Tempo.currentSlot();
+  const c = Tempo.colorOf(Tempo.codeOn(data, slot.day));
+  if (!c.code) return;
+  const price = Tempo.priceFor(c.code, slot.hc);
+  $tempoChip.innerHTML = `<span class="tempo-swatch" data-color="${c.id}"></span>` +
+    `<span>Tempo : <strong>${esc(c.nom)}</strong></span>` +
+    `<span class="tempo-chip-price">${(price * 100).toFixed(2).replace('.', ',')} c€/kWh en ce moment (heures ${slot.hc ? 'creuses' : 'pleines'})</span>`;
+  $tempoChip.hidden = false;
+}
+if (typeof Tempo !== 'undefined' && $tempoChip) Tempo.load({ onData: renderTempoChip });
+
 // ===== Préférences, lien de partage, dernière recherche =====
 // Filtres et tri retenus d'une visite à l'autre ; l'URL les porte pour le
 // partage (?q=…&r=…&prise=…&kw=…&tri=…), et prime sur les préférences.

@@ -31,6 +31,8 @@
   <link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="fonts/archivo.css" />
   <link rel="stylesheet" href="design-system.css" />
+  <link rel="stylesheet" href="borne-maison.css" />
+  <link rel="preconnect" href="https://www.api-couleur-tempo.fr" />
 </head>
 <body>
   <div class="backdrop" aria-hidden="true"></div>
@@ -74,12 +76,65 @@
       </div>
     </section>
 
-    <!-- Provisoire : la couleur Tempo et le simulateur de recharge remplacent
-         cette carte aux étapes suivantes du volet électrique. -->
-    <section class="card" aria-labelledby="wipTitle">
-      <h2 id="wipTitle">Borne maison : en construction</h2>
-      <p class="text-muted">Bientôt ici : la couleur EDF Tempo du jour et de demain, le prix du kWh en direct et le coût de la recharge de ta voiture.</p>
+    <!-- Option Tempo d'EDF : contenu posé par borne-maison.js (tempo.js pour
+         les données et les règles horaires). -->
+    <section class="tempo-days" aria-label="Couleur Tempo de la journée en cours et de la suivante">
+      <article class="card tempo-day" id="dayNow" data-color="inconnu" aria-live="polite">
+        <div class="sk sk-name"></div><div class="sk sk-price"></div>
+      </article>
+      <article class="card tempo-day" id="dayNext" data-color="inconnu" aria-live="polite">
+        <div class="sk sk-name"></div><div class="sk sk-addr"></div>
+      </article>
     </section>
+
+    <section class="card tempo-advice" id="advice" data-level="neutre" aria-live="polite" aria-labelledby="adviceTitle">
+      <span class="tempo-kicker">Faut-il consommer maintenant ?</span>
+      <h2 class="tempo-advice-title" id="adviceTitle">Chargement de la couleur du jour…</h2>
+    </section>
+
+    <div class="tempo-cols">
+      <section class="card" aria-labelledby="gridTitle">
+        <h2 class="tempo-h" id="gridTitle">Grille tarifaire Tempo</h2>
+        <div class="tempo-grid-wrap">
+          <table class="table tempo-grid">
+            <thead>
+              <tr>
+                <th scope="col">Couleur</th>
+                <th scope="col">Heures pleines<span class="tempo-th-sub">6 h – 22 h</span></th>
+                <th scope="col">Heures creuses<span class="tempo-th-sub">22 h – 6 h</span></th>
+              </tr>
+            </thead>
+            <tbody id="gridBody"></tbody>
+          </table>
+        </div>
+        <p class="tempo-foot" id="gridFoot"></p>
+      </section>
+
+      <section class="card" aria-labelledby="quotaTitle">
+        <h2 class="tempo-h" id="quotaTitle">Jours de la saison</h2>
+        <div class="tempo-quotas" id="quotas"></div>
+        <p class="tempo-foot">Une saison Tempo va du 1<sup>er</sup> septembre au 31 août. Les jours rouges tombent du 1<sup>er</sup> novembre au 31 mars, jamais le week-end.</p>
+      </section>
+    </div>
+
+    <section class="card tempo-cal-card" aria-labelledby="calTitle">
+      <h2 class="tempo-h" id="calTitle">Calendrier de la saison</h2>
+      <div class="tempo-cal-scroll">
+        <div class="tempo-cal-months" id="calMonths" aria-hidden="true"></div>
+        <div class="tempo-cal-body">
+          <div class="tempo-cal-dows" aria-hidden="true"><span>L</span><span></span><span>M</span><span></span><span>V</span><span></span><span>D</span></div>
+          <div class="tempo-cal" id="calendar" role="img" aria-label="Couleur de chaque jour de la saison Tempo"></div>
+        </div>
+      </div>
+      <div class="tempo-legend">
+        <span><span class="tempo-swatch" data-color="bleu"></span>Bleu</span>
+        <span><span class="tempo-swatch" data-color="blanc"></span>Blanc</span>
+        <span><span class="tempo-swatch" data-color="rouge"></span>Rouge</span>
+        <span><span class="tempo-swatch tempo-swatch-future"></span>À venir</span>
+      </div>
+    </section>
+
+    <p class="tempo-status" id="tempoStatus" aria-live="polite"></p>
     </main>
   </div>
 
@@ -122,5 +177,8 @@
   </footer>
 
   <script src="site.js" defer></script>
+  <script src="core.js" defer></script>
+  <script src="tempo.js" defer></script>
+  <script src="borne-maison.js" defer></script>
 </body>
 </html>

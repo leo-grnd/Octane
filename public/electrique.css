@@ -27,7 +27,16 @@
   .ev-home-card p,
   .ev-home-card .icon-chip { display: none; }
   .ev-home-card .hero-card-actions .btn { min-height: 40px; padding: 0 16px; font-size: 14px; }
+  /* La couleur du moment remplace le titre de l'encart, sans son prix. */
+  .ev-home-card:has(.tempo-chip:not([hidden])) .hero-card-head,
+  .ev-home-card .tempo-chip-price { display: none; }
 }
+
+/* Couleur Tempo en cours, dans l'encart. */
+.tempo-chip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 14px; color: var(--o-text); }
+.tempo-chip[hidden] { display: none; }
+.tempo-chip strong { color: var(--o-ink); }
+.tempo-chip-price { color: var(--o-subtle); }
 
 /* ═══════════════════ Puissance ═══════════════════
    Trois classes, en tons du système plutôt qu'en couleurs nouvelles : la

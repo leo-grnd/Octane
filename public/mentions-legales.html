@@ -107,7 +107,8 @@
 
         <h3>Un service indépendant</h3>
         <p>Octane n'est affilié ni au Ministère de l'Économie, ni à la DGCCRF, ni à aucune autre administration,
-           ni à aucune enseigne ou station-service, ni à aucun opérateur de bornes de recharge. Il ne vend ni
+           ni à aucune enseigne ou station-service, ni à aucun opérateur de bornes de recharge, ni à EDF ou à
+           RTE. Il ne vend ni
            carburant ni électricité, ne perçoit aucune commission et n'affiche aucune publicité.</p>
 
         <h3>Comment les stations sont classées</h3>
@@ -131,7 +132,8 @@
            données ouvertes. Octane les republie sans les modifier, avec la date de relevé de chacun. Il ne peut
            en garantir ni l'exactitude, ni l'exhaustivité, ni l'actualité : <strong>le prix affiché à la pompe
            fait foi</strong>. De même pour la recharge : seuls le prix et la disponibilité affichés à la borne
-           ou dans l'application de son opérateur font foi. Les distances et durées de trajet sont des estimations calculées par des services
+           ou dans l'application de son opérateur font foi. Les tarifs Tempo sont ceux du tarif réglementé à la
+           date indiquée ; ton contrat et ta facture EDF font foi. Les distances et durées de trajet sont des estimations calculées par des services
            tiers et ne remplacent ni la signalisation ni ton propre jugement. Ne consulte pas Octane en
            conduisant : le Code de la route interdit l'usage d'un téléphone tenu en main au volant.</p>
 
@@ -178,6 +180,20 @@
                     diffusée par <a href="https://odre.opendatasoft.com/explore/dataset/bornes-irve/" target="_blank" rel="noopener">Open Data Réseaux Énergies</a>.
                     Mise à jour quotidienne ; prix publiés par les bornes elles-mêmes.</td>
                 <td>Licence Ouverte v2.0 (Etalab)</td>
+              </tr>
+              <tr>
+                <td>Couleur des jours Tempo</td>
+                <td>Couleurs publiées par RTE, relayées par le service communautaire
+                    <a href="https://www.api-couleur-tempo.fr" target="_blank" rel="noopener">api-couleur-tempo.fr</a>
+                    (saison en cours, quotas, créneau en cours).</td>
+                <td>Données publiques (RTE)</td>
+              </tr>
+              <tr>
+                <td>Tarifs Tempo</td>
+                <td>Tarif réglementé de vente de l'électricité, option Tempo, en vigueur depuis le 1er août 2026
+                    (<a href="https://particulier.edf.fr/fr/accueil/gestion-contrat/options/tempo.html" target="_blank" rel="noopener">EDF</a>,
+                    sur proposition de la CRE). Octane n'est affilié ni à EDF ni à RTE.</td>
+                <td>Information publique</td>
               </tr>
               <tr>
                 <td>Tarifs de référence des réseaux de recharge</td>
@@ -250,6 +266,9 @@
           <li>pour la recherche de bornes, la plateforme <strong>Open Data Réseaux Énergies</strong>, opérée par
               Opendatasoft (France), qui reçoit les limites de la zone autour du point de recherche et les
               filtres de prise et de puissance ;</li>
+          <li>sur les pages Électrique et Borne maison, le service <strong>api-couleur-tempo.fr</strong>
+              (hébergé en France), qui ne reçoit aucune donnée de recherche : seulement la demande des couleurs
+              Tempo de la saison ;</li>
           <li>en mode « en voiture » seulement, les serveurs de routage <strong>FOSSGIS</strong> (Allemagne) et
               <strong>OSRM</strong> (Suisse), qui reçoivent les coordonnées du point de départ et des stations.</li>
         </ul>
@@ -272,6 +291,7 @@
               <tr><td>Dernière recherche (carburant, bornes)</td><td>Proposer de la reprendre en un clic</td><td>24 heures</td></tr>
               <tr><td>5 dernières recherches</td><td>Les suggérer dans le champ d'adresse</td><td>Jusqu'à effacement</td></tr>
               <tr><td>Adresses géocodées, historiques de prix</td><td>Éviter de les redemander</td><td>24 heures</td></tr>
+              <tr><td>Couleurs Tempo de la saison</td><td>Affichage immédiat et hors ligne</td><td>Remplacées à chaque visite</td></tr>
               <tr><td>Distances par la route (avec ta position arrondie à ~100 m)</td><td>Éviter de les recalculer</td><td>30 jours</td></tr>
               <tr><td>Prix d'une recherche</td><td>Affichage instantané au retour sur la page</td><td>5 minutes, effacé à la fermeture de l'onglet</td></tr>
               <tr><td>Fichiers du site (cache hors ligne)</td><td>Fonctionner sans connexion</td><td>Jusqu'à la version suivante</td></tr>

@@ -1,6 +1,8 @@
 # OCTANE
 
-Comparateur de prix de carburant en France, en temps réel.
+Comparateur de prix de carburant en France, en temps réel — et, côté électrique, bornes de recharge
+autour de soi, couleur Tempo du jour et coût d'une recharge à la maison (voir
+[Volet électrique](#volet-électrique)).
 
 Site statique qui interroge directement les APIs publiques :
 - **Prix** · `data.economie.gouv.fr` (flux instantané du Ministère de l'Économie)
@@ -88,6 +90,90 @@ signale alors la station qui revient moins cher **plein et aller-retour compris*
 moins 0,50 €). Aller-retour depuis le point de recherche, par la route en mode voiture, sinon à
 vol d'oiseau × 1,3 (« environ ») ; consommation moyenne fixe de 6 L/100 km (`CONSO_L_100KM`,
 sans champ dans le formulaire) ; carburant du trajet payé au prix de la station.
+
+## Volet électrique
+
+Une bascule **Carburant | Électrique** dans l'en-tête mène à deux pages :
+
+- **`/electrique`** — les bornes de recharge publiques autour d'un lieu, au plus proche ou au plus
+  rapide, filtrées par prise et puissance ; liste, carte et fiche détail.
+- **`/borne-maison`** — la recharge à la maison : option Tempo d'EDF (couleur du jour et du
+  lendemain, prix du kWh en ce moment, conseil, grille, quotas, calendrier) et simulateur de
+  recharge. Une bascule « Autre contrat » masque tout Tempo pour qui n'y a pas souscrit.
+
+Sources appelées par le navigateur, sans clé :
+
+- **Bornes** · `odre.opendatasoft.com`, dataset `bornes-irve` : la base nationale des IRVE
+  (consolidation data.gouv.fr), servie par Open Data Réseaux Énergies.
+- **Couleurs Tempo** · `www.api-couleur-tempo.fr` (service communautaire qui relaie RTE, hébergé
+  en France) : `/joursTempo?periode[]=`, `/stats`, `/now`.
+
+### Bornes : les pièges de la base IRVE
+
+Vérifiés en décembre 2026, ils expliquent la forme de `fetchBornes` et de `buildStations`
+(`electrique.js`) :
+
+- **Latitude et longitude inversées** dans le champ géographique `coordonneesxy` sur une partie
+  des données : `within_distance` n'y trouve rien. On filtre sur un rectangle autour du lieu avec
+  `consolidated_latitude` / `consolidated_longitude`, puis on coupe au rayon par haversine.
+- **Une ligne par point de charge** (3 500 dans 5 km autour de Paris). La requête est groupée côté
+  serveur (`group_by` sur station, puissance, prises, prix…), en une seule fois : jusqu'à
+  20 000 groupes, soit 5 000 pour Paris dans 20 km (230 Ko compressés). D'où le rayon plafonné à
+  20 km, et un cache en mémoire de la page plutôt qu'en `sessionStorage` (quota dépassé).
+- **Booléens en texte**, toutes casses confondues (`true`, `True`, `TRUE`, `1`) ; **puissances en
+  watts** chez quelques producteurs (22000), ramenées en kW ; **accents abîmés** (`R�seau`).
+- **Doublons** : un même site déclaré en plusieurs stations (additionnées) ou par deux producteurs à
+  des dates éloignées (la plus ancienne, de plus de six mois, est écartée). Une borne affichée est
+  un lieu : même opérateur à moins de 30 m.
+- **Prix en texte libre**, rempli sur environ 29 % des points de charge et exploitable sur la
+  moitié d'entre eux : `ev-tarifs.js` lit euros, centimes, hors taxes (le format généré
+  « 0.4667€ par kwh de charge » est hors taxes), exports JSON, prix à la minute. Test :
+  `node --test scripts/test-ev-tarifs.mjs`. À défaut, le tarif public du réseau (13 réseaux, relevé
+  d'octobre 2026) est affiché « estimé ». Le prix n'entre jamais dans le tri.
+
+La base data.gouv doit laisser place, fin 2026, à la consolidation de transport.data.gouv.fr. Si le
+miroir ODRE cessait d'être alimenté (voir `last_modified`), seul `fetchBornes` serait à adapter.
+
+### Tempo : les règles
+
+- **Journée Tempo de 6 h à 6 h** : entre minuit et 6 h, la couleur et le prix sont ceux de la veille
+  (heures creuses). Tout se calcule à l'heure de Paris, quel que soit le fuseau de l'appareil,
+  changements d'heure compris. Test : `node --test scripts/test-tempo.mjs`.
+- **Heures creuses de 22 h à 6 h** : l'option Tempo n'est pas concernée par la réforme des heures
+  creuses.
+- La couleur du lendemain tombe en fin de matinée : la page la redemande vers 11 h, au changement de
+  journée et au retour sur l'onglet ; elle garde la dernière réponse en cache (`octane-tempo`).
+- **Contrôle de la grille** : `/now` renvoie le prix du créneau en cours ; s'il diffère de la grille
+  de `tempo.js`, un avertissement s'affiche sous la grille. C'est le signal qu'EDF a changé ses tarifs.
+
+### Simulateur de recharge
+
+`recharge.js`, test : `node --test scripts/test-recharge.mjs`.
+
+- Énergie = capacité **utile** de la batterie × écart de charge ; au compteur, divisée par le
+  rendement (85 % sur prise domestique, 88 % sur prise renforcée, 90 % sur wallbox). Durée à la
+  puissance de la borne, plafonnée par la charge AC maximale de la voiture.
+- Coût **heure par heure** depuis le départ : une recharge qui passe 22 h ou déborde sur la journée
+  suivante paie le bon prix à chaque heure ; une couleur pas encore annoncée donne une fourchette
+  (tout bleu → tout rouge pour cette partie).
+- Hors Tempo : tarif Base ou Heures creuses réglementé (plages saisies, propres à chaque compteur
+  depuis la réforme), ou prix libre.
+- Voitures : `public/data/ev/vehicules.json` (capacité utile, charge AC maximale). Valeurs des fiches
+  constructeur et d'EV Database, à vérifier et compléter au besoin.
+
+### Mettre à jour les tarifs
+
+Le tarif réglementé change en général au 1er février et au 1er août.
+
+| Quoi | Où | Date à changer |
+|--|--|--|
+| Grille Tempo | `COLORS` dans `public/tempo.js` | `TARIFS_DATE` |
+| Base et Heures creuses | `TRV` dans `public/recharge.js` | `TRV.date` |
+| Tarifs de référence des réseaux de bornes | `OPERATEURS` dans `public/ev-tarifs.js` | `TARIFS_DATE` |
+
+Puis relancer les tests (certains vérifient des prix), mettre à jour les dates citées dans
+`mentions-legales.html` et `electrique.html` (note sous les résultats), et bumper `VERSION` dans
+`sw.js`.
 
 ## Développement local
 
@@ -319,6 +405,11 @@ rayon » passe sous le panneau de l'onglet au lieu de suivre le bloc gagnant.
   `.field`, `.seg` à curseur glissant, `.card`, `.tag`, `.table`, `.icon-chip`, `.ic`) ; et
   l'habillage partagé par toutes les pages (fond de carte, en-tête, hero, pied de
   page). Pour retoucher l'apparence, on change un token, jamais une couleur dans une feuille.
+- **Ajouts du volet électrique** : la bascule de rubrique `.seg-nav` (variante lien de `.seg`, curseur
+  posé par `aria-current`), le double curseur `.range-dual`, la pastille `.tempo-swatch` et les tokens
+  `--o-tempo-*` (bleu, blanc, rouge Tempo, distincts de l'accent, et le filet qui rend le blanc
+  lisible sur une carte blanche). Les classes de puissance des bornes restent dans les tons existants
+  (neutre, encre, accent).
 - **`style.css` est propre à l'outil** (formulaire, résultats, carte, historique, fiche détail) ;
   `alertes.css`, `comment-ca-marche.css` et `mentions-legales.css` aux pages du même nom. Toutes
   n'emploient que les tokens. Exceptions assumées, listées en tête de `style.css` : le voile de la
@@ -378,7 +469,14 @@ régénérer qu'elle). Le script vérifie les dimensions de chaque image produit
 
 | Fichier | Rôle |
 |--|--|
-| `index.html` · `app.js` · `style.css` | L'outil : géocodage, appels API, rendu, cache, historique |
+| `index.html` · `app.js` · `style.css` | L'outil : appels API, rendu, cache, historique |
+| `electrique.html` · `.css` · `.js` | Bornes de recharge publiques autour d'un lieu (base IRVE via ODRE) : tri au plus proche ou au plus rapide, filtres de prise et de puissance, liste, carte et fiche détail |
+| `ev-tarifs.js` | Lecture des prix publiés par les bornes et tarifs de référence des grands réseaux (datés) — **seul fichier à retoucher quand un réseau change ses prix** |
+| `borne-maison.html` · `.css` · `.js` | Recharge à la maison : bascule « Option Tempo / Autre contrat » ; à l'option Tempo, couleur de la journée en cours et de la suivante, prix du kWh en ce moment, conseil, grille, quotas et calendrier de la saison ; simulateur de recharge (voiture, charge de départ et d'arrivée, borne, tarif) |
+| `recharge.js` | Calculs du simulateur : énergie, durée, coût heure par heure (Tempo, Base, heures creuses saisies, prix libre) et grille du tarif réglementé hors Tempo — **à retoucher avec `tempo.js` quand EDF change ses tarifs** |
+| `data/ev/vehicules.json` | Catalogue des voitures du simulateur : capacité utile de la batterie et charge AC maximale de chaque version |
+| `tempo.js` | Couleurs Tempo (api-couleur-tempo.fr), cache, règles horaires (journée de 6 h à 6 h, heure de Paris) et grille tarifaire datée — **seul fichier à retoucher quand EDF change ses tarifs** ; partagé avec la page Électrique (pastille du jour) |
+| `core.js` | Socle commun des pages outils, chargé avant le script de la page : échappement, barre d'état, erreurs lisibles, cache, géocodage, champ adresse (autocomplétion, recherches récentes, géolocalisation), fond de carte, bandeau hors ligne, service worker |
 | `alertes.html` · `.css` · `.js` | Composition d'une alerte quotidienne + aperçu du jour — **en sommeil** : aucun lien n'y mène, hors sitemap, `noindex` |
 | `comment-ca-marche.html` · `.css` · `.js` | Page d'explication et ses animations |
 | `mentions-legales.html` · `.css` | Mentions légales (LCEN), confidentialité (RGPD), licences, conditions d'utilisation |
@@ -405,6 +503,9 @@ régénérer qu'elle). Le script vérifie les dimensions de chaque image produit
 | `scripts/build-brands.mjs` · `build_brands.py` | Scrape OSM → `public/data/osm/brands.json` (Node ou Python stdlib) |
 | `scripts/build-stations.mjs` | Fiches officielles + adresses IGN → `public/data/stations/` (Node, sans dépendance) |
 | `scripts/send-alerts.mjs` | Envoi des alertes quotidiennes (Node, sans dépendance) |
+| `scripts/test-ev-tarifs.mjs` | Test de la lecture des prix des bornes, sur des chaînes réelles de la base : `node --test scripts/test-ev-tarifs.mjs` |
+| `scripts/test-tempo.mjs` | Test des règles horaires de Tempo (journée de 6 h à 6 h, heure de Paris, changements d'heure) : `node --test scripts/test-tempo.mjs` |
+| `scripts/test-recharge.mjs` | Test du simulateur de recharge (énergie, durée, coût heure par heure, scénarios) : `node --test scripts/test-recharge.mjs` |
 | `data/alerts/state.json` | Prix de la veille + anti-doublon (empreintes, écrit par la CI) |
 | `.github/workflows/build-brands.yml` | Cron mensuel GHA (marques) |
 | `.github/workflows/build-stations.yml` | Cron mensuel GHA (noms, enseignes et adresses officiels) |

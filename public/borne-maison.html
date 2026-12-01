@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Borne maison : couleur Tempo et coût de ta recharge — OCTANE</title>
+  <meta name="description" content="La couleur EDF Tempo du jour et de demain, le prix du kWh en direct et ce que coûtera la recharge de ta voiture électrique à la maison, selon l'heure et la couleur." />
+  <meta name="theme-color" content="#0f0f11" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f7f7f8" media="(prefers-color-scheme: light)" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="canonical" href="https://octane-carburant.fr/borne-maison" />
+  <!-- Applique le thème enregistré avant le premier rendu (évite le flash). -->
+  <script src="theme-init.js"></script>
+
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://octane-carburant.fr/borne-maison" />
+  <meta property="og:title" content="OCTANE — Couleur Tempo et coût de ta recharge" />
+  <meta property="og:description" content="Couleur EDF Tempo du jour et de demain, prix du kWh en direct et coût de la recharge de ta voiture électrique à la maison." />
+  <meta property="og:image" content="https://octane-carburant.fr/og-image.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Octane — Le plein. Le moins cher. Autour de toi. Prix officiels des carburants en France." />
+  <meta property="og:locale" content="fr_FR" />
+  <meta property="og:site_name" content="Octane" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://octane-carburant.fr/og-image.png" />
+
+  <link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="fonts/archivo.css" />
+  <link rel="stylesheet" href="design-system.css" />
+  <!-- Champs du simulateur : composants de l'outil carburant (style.css). -->
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="borne-maison.css" />
+  <link rel="preconnect" href="https://www.api-couleur-tempo.fr" />
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true"></div>
+  <div class="page">
+    <header>
+      <nav class="site-nav" aria-label="Navigation principale">
+        <a class="brand" href="./" aria-label="Octane — accueil">
+          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><circle class="arc" cx="16" cy="16" r="12"/><path class="needle" d="M16 16 23.5 9"/><circle class="hub" cx="16" cy="16" r="2.6"/></svg>
+          <span class="brand-word" aria-hidden="true">CTANE</span>
+        </a>
+        <!-- Borne maison relève de la rubrique Électrique : aria-current="true"
+             (et non "page", le lien menant à la page des bornes). -->
+        <div class="seg seg-nav" role="group" aria-label="Rubrique">
+          <a class="seg-opt" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 22h12"/><path d="M4 9h10"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2a2 2 0 0 0 2-2V9.83a2 2 0 0 0-.59-1.42L18 5"/></svg>Carburant</a>
+          <a class="seg-opt" href="electrique" aria-current="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg>Électrique</a>
+        </div>
+        <div class="nav-links">
+          <a class="nav-link" href="comment-ca-marche"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><span class="nav-label">Comment ça marche</span></a>
+        </div>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <button id="themeToggle" class="icon-btn theme-toggle" type="button" aria-label="Changer de thème" title="Changer de thème">
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
+      </nav>
+    </header>
+
+    <main>
+    <!-- À droite du titre : le retour vers les bornes publiques. -->
+    <section class="hero">
+      <h1>Ta recharge<span class="dot">.</span><br /><em>À la maison.</em><br />Au bon moment<span class="dot">.</span></h1>
+      <div class="hero-card">
+        <div class="hero-card-head">
+          <span class="icon-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.3 20.3a2.4 2.4 0 0 0 3.4 0L12 18l-6-6-2.3 2.3a2.4 2.4 0 0 0 0 3.4Z"/><path d="m2 22 3-3"/><path d="M7.5 13.5 10 11"/><path d="M10.5 16.5 13 14"/><path d="m18 3-4 4h6l-4 4"/></svg></span>
+          <span class="hero-kicker">En déplacement ?</span>
+        </div>
+        <p>Trouve la borne publique la plus proche ou la plus rapide autour de toi, avec son prix quand il est connu.</p>
+        <div class="hero-card-actions">
+          <a class="btn btn-secondary" href="electrique">Bornes publiques</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contrat : à l'option Tempo, toute la page ; à un autre contrat, les
+         sections Tempo (.tempo-only) disparaissent et le simulateur calcule au
+         tarif choisi (.autre-only). Choix retenu d'une visite à l'autre. -->
+    <section class="contract-bar" aria-label="Ton contrat d'électricité">
+      <span id="contractLabel" class="tempo-kicker">Ton contrat d'électricité</span>
+      <div class="seg contract-seg" role="radiogroup" aria-labelledby="contractLabel">
+        <label class="seg-opt">
+          <input type="radio" name="contrat" value="tempo" checked />
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>Option Tempo
+        </label>
+        <label class="seg-opt">
+          <input type="radio" name="contrat" value="autre" />
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg>Autre contrat
+        </label>
+      </div>
+      <p class="contract-hint" id="contractHint">Pas à l'option Tempo ? Choisis « Autre contrat » : la recharge sera calculée à ton tarif.</p>
+    </section>
+
+    <!-- Option Tempo d'EDF : contenu posé par borne-maison.js (tempo.js pour
+         les données et les règles horaires). -->
+    <section class="tempo-days tempo-only" aria-label="Couleur Tempo de la journée en cours et de la suivante">
+      <article class="card tempo-day" id="dayNow" data-color="inconnu" aria-live="polite">
+        <div class="sk sk-name"></div><div class="sk sk-price"></div>
+      </article>
+      <article class="card tempo-day" id="dayNext" data-color="inconnu" aria-live="polite">
+        <div class="sk sk-name"></div><div class="sk sk-addr"></div>
+      </article>
+    </section>
+
+    <section class="card tempo-advice tempo-only" id="advice" data-level="neutre" aria-live="polite" aria-labelledby="adviceTitle">
+      <span class="tempo-kicker">Faut-il consommer maintenant ?</span>
+      <h2 class="tempo-advice-title" id="adviceTitle">Chargement de la couleur du jour…</h2>
+    </section>
+
+    <!-- Simulateur de recharge : formulaire à gauche, résultats à droite
+         (recharge.js pour les calculs, data/ev/vehicules.json pour les
+         voitures). -->
+    <section class="card sim" id="simulator" aria-labelledby="simTitle">
+      <h2 class="tempo-h" id="simTitle">Combien coûte ta recharge ?</h2>
+      <p class="tempo-foot sim-intro">Ta voiture, sa charge de départ et d'arrivée, ta borne : le coût et la durée de la recharge.</p>
+      <div class="sim-layout">
+        <div class="sim-form">
+          <div class="sim-row">
+            <div class="field">
+              <label for="simBrand">Marque</label>
+              <div class="field-box">
+                <select id="simBrand"></select>
+                <svg class="field-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </div>
+            </div>
+            <div class="field" id="simModelField">
+              <label for="simModel">Modèle et batterie</label>
+              <div class="field-box">
+                <select id="simModel"></select>
+                <svg class="field-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </div>
+            </div>
+          </div>
+          <div class="sim-row" id="simCustom" hidden>
+            <div class="field">
+              <label for="simBattery">Batterie utile</label>
+              <div class="field-box">
+                <input id="simBattery" type="number" min="5" max="150" step="0.1" inputmode="decimal" />
+                <span class="field-unit" aria-hidden="true">kWh</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="simAc">Charge maximale de la voiture</label>
+              <div class="field-box">
+                <input id="simAc" type="number" min="1" max="22" step="0.1" inputmode="decimal" />
+                <span class="field-unit" aria-hidden="true">kW</span>
+              </div>
+            </div>
+          </div>
+          <div class="field sim-levels">
+            <span class="sim-label" aria-hidden="true">Charge : de <strong id="simFromOut">20 %</strong> à <strong id="simToOut">80 %</strong></span>
+            <div class="range-dual" id="simRange">
+              <div class="range-dual-track"><span class="range-dual-fill"></span></div>
+              <input type="range" id="simFrom" min="0" max="100" step="5" value="20" aria-label="Charge au départ, en pourcentage" />
+              <input type="range" id="simTo" min="0" max="100" step="5" value="80" aria-label="Charge visée, en pourcentage" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="simPower">Ta borne</label>
+            <div class="field-box">
+              <select id="simPower"></select>
+              <svg class="field-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </div>
+          </div>
+          <fieldset class="sim-tariff autre-only">
+            <legend class="sim-label">Ton tarif</legend>
+            <div class="field-box">
+              <select id="simTariffKind" aria-label="Ton tarif">
+                <option value="base">Base, tarif réglementé</option>
+                <option value="hphc">Heures pleines / creuses, tarif réglementé</option>
+                <option value="perso">Mon prix au kWh</option>
+              </select>
+              <svg class="field-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </div>
+            <div class="sim-hc" id="simHc" hidden>
+              <span class="sim-label" id="simHcLabel">Tes heures creuses</span>
+              <div class="sim-hc-row" role="group" aria-labelledby="simHcLabel">
+                <span>de</span>
+                <div class="field-box"><select id="simHc1a" aria-label="Début de la plage d'heures creuses"></select></div>
+                <span>à</span>
+                <div class="field-box"><select id="simHc1b" aria-label="Fin de la plage d'heures creuses"></select></div>
+              </div>
+              <div class="sim-hc-row" role="group" aria-label="Seconde plage d'heures creuses, facultative">
+                <span>et</span>
+                <div class="field-box"><select id="simHc2a" aria-label="Début de la seconde plage (facultative)"></select></div>
+                <span>à</span>
+                <div class="field-box"><select id="simHc2b" aria-label="Fin de la seconde plage"></select></div>
+              </div>
+              <p class="tempo-foot">Elles figurent sur ta facture et dans ton espace client Enedis ; depuis la réforme des heures creuses, elles varient d'un compteur à l'autre.</p>
+            </div>
+            <div class="field" id="simPerso" hidden>
+              <label for="simPrice">Prix du kWh, TTC</label>
+              <div class="field-box">
+                <input id="simPrice" type="number" min="0.05" max="1.5" step="0.0001" inputmode="decimal" />
+                <span class="field-unit" aria-hidden="true">€/kWh</span>
+              </div>
+            </div>
+          </fieldset>
+        </div>
+        <div class="sim-results" id="simResults" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <div class="tempo-cols tempo-only">
+      <section class="card" aria-labelledby="gridTitle">
+        <h2 class="tempo-h" id="gridTitle">Grille tarifaire Tempo</h2>
+        <div class="tempo-grid-wrap">
+          <table class="table tempo-grid">
+            <thead>
+              <tr>
+                <th scope="col">Couleur</th>
+                <th scope="col">Heures pleines<span class="tempo-th-sub">6 h – 22 h</span></th>
+                <th scope="col">Heures creuses<span class="tempo-th-sub">22 h – 6 h</span></th>
+              </tr>
+            </thead>
+            <tbody id="gridBody"></tbody>
+          </table>
+        </div>
+        <p class="tempo-foot" id="gridFoot"></p>
+      </section>
+
+      <section class="card" aria-labelledby="quotaTitle">
+        <h2 class="tempo-h" id="quotaTitle">Jours de la saison</h2>
+        <div class="tempo-quotas" id="quotas"></div>
+        <p class="tempo-foot">Une saison Tempo va du 1<sup>er</sup> septembre au 31 août. Les jours rouges tombent du 1<sup>er</sup> novembre au 31 mars, jamais le week-end.</p>
+      </section>
+    </div>
+
+    <section class="card tempo-cal-card tempo-only" aria-labelledby="calTitle">
+      <h2 class="tempo-h" id="calTitle">Calendrier de la saison</h2>
+      <div class="tempo-cal-scroll">
+        <div class="tempo-cal-months" id="calMonths" aria-hidden="true"></div>
+        <div class="tempo-cal-body">
+          <div class="tempo-cal-dows" aria-hidden="true"><span>L</span><span></span><span>M</span><span></span><span>V</span><span></span><span>D</span></div>
+          <div class="tempo-cal" id="calendar" role="img" aria-label="Couleur de chaque jour de la saison Tempo"></div>
+        </div>
+      </div>
+      <div class="tempo-legend">
+        <span><span class="tempo-swatch" data-color="bleu"></span>Bleu</span>
+        <span><span class="tempo-swatch" data-color="blanc"></span>Blanc</span>
+        <span><span class="tempo-swatch" data-color="rouge"></span>Rouge</span>
+        <span><span class="tempo-swatch tempo-swatch-future"></span>À venir</span>
+      </div>
+    </section>
+
+    <p class="tempo-status tempo-only" id="tempoStatus" aria-live="polite"></p>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <a class="brand" href="./" aria-label="Octane — accueil">
+          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><circle class="arc" cx="16" cy="16" r="12"/><path class="needle" d="M16 16 23.5 9"/><circle class="hub" cx="16" cy="16" r="2.6"/></svg>
+          <span class="brand-word" aria-hidden="true">CTANE</span>
+        </a>
+        <p>Couleur EDF Tempo du jour et coût de la recharge de ta voiture à la maison.</p>
+      </div>
+      <div class="footer-col">
+        <h2 class="footer-title">Sources officielles</h2>
+        <div class="source">
+          <span class="source-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 22h18"/><path d="M6 18v-7"/><path d="M10 18v-7"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M12 2 20 7H4z"/></svg></span>
+          <span class="source-text"><span class="source-name">EDF</span><a class="source-sub" href="https://particulier.edf.fr/fr/accueil/gestion-contrat/options/tempo.html" target="_blank" rel="noopener">Tarifs réglementés Tempo</a></span>
+        </div>
+        <div class="source">
+          <span class="source-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg></span>
+          <span class="source-text"><span class="source-name">RTE</span><span class="source-sub">Couleur des jours Tempo</span></span>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h2 class="footer-title">Données ouvertes</h2>
+        <div class="source">
+          <span class="source-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></span>
+          <span class="source-text"><span class="source-name">API Couleur Tempo</span><a class="source-sub" href="https://www.api-couleur-tempo.fr" target="_blank" rel="noopener">api-couleur-tempo.fr</a></span>
+        </div>
+      </div>
+      <div class="footer-col footer-legal">
+        <h2 class="footer-title">Légal</h2>
+        <a class="footer-link" href="mentions-legales">Mentions légales</a>
+        <a class="footer-link" href="mentions-legales#confidentialite">Confidentialité</a>
+      </div>
+    </div>
+    <div class="footer-bar">
+      <div><span>octane-carburant.fr</span><span>Service indépendant, non affilié à EDF ni à RTE</span></div>
+    </div>
+  </footer>
+
+  <script src="site.js" defer></script>
+  <script src="core.js" defer></script>
+  <script src="tempo.js" defer></script>
+  <script src="recharge.js" defer></script>
+  <script src="borne-maison.js" defer></script>
+</body>
+</html>

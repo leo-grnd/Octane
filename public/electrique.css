@@ -1,0 +1,148 @@
+/* Page Électrique (bornes de recharge), posée sur design-system.css et sur
+   style.css, dont elle reprend le formulaire, le bloc en tête, le tableau, les
+   notes et les squelettes. N'ajoute que ce qui lui est propre, en tokens --o-*
+   uniquement. */
+
+/* ═══════════════════ Formulaire ═══════════════════
+   Mêmes trois dispositions que l'accueil ; prise et puissance prennent la
+   place du carburant et du réservoir. */
+.search-grid.ev-grid { grid-template-areas: "addr addr" "prise prise" "kw rad" "opts opts" "cta cta"; }
+@media (min-width: 640px) {
+  .search-grid.ev-grid { grid-template-areas: "addr addr addr" "prise kw rad" "opts opts opts" "cta cta cta"; }
+}
+@media (min-width: 1024px) {
+  .search-grid.ev-grid {
+    grid-template-columns: minmax(0, 2.1fr) minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, .7fr) 168px;
+    grid-template-areas: "addr prise kw rad cta" "opts opts opts opts opts";
+  }
+}
+.ev-grid .field-prise { grid-area: prise; }
+.ev-grid .field-kw { grid-area: kw; }
+
+/* Encart « Borne maison ? » à droite du titre. Sur téléphone, il passerait
+   avant le formulaire en occupant presque un écran : il se réduit à une
+   ligne (icône, titre, bouton), sans son paragraphe. */
+@media (max-width: 639.98px) {
+  .ev-home-card { flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 12px 12px 18px; }
+  .ev-home-card p,
+  .ev-home-card .icon-chip { display: none; }
+  .ev-home-card .hero-card-actions .btn { min-height: 40px; padding: 0 16px; font-size: 14px; }
+  /* La couleur du moment remplace le titre de l'encart, sans son prix. */
+  .ev-home-card:has(.tempo-chip:not([hidden])) .hero-card-head,
+  .ev-home-card .tempo-chip-price { display: none; }
+}
+
+/* Couleur Tempo en cours, dans l'encart. */
+.tempo-chip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 14px; color: var(--o-text); }
+.tempo-chip[hidden] { display: none; }
+.tempo-chip strong { color: var(--o-ink); }
+.tempo-chip-price { color: var(--o-subtle); }
+
+/* ═══════════════════ Puissance ═══════════════════
+   Trois classes, en tons du système plutôt qu'en couleurs nouvelles : la
+   recharge normale (jusqu'à 22 kW) reste neutre, la rapide passe à l'encre,
+   l'ultra-rapide (150 kW et plus) prend l'accent. */
+.kw-tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 9px;
+  border: 1px solid var(--o-line-soft);
+  border-radius: var(--o-radius-pill);
+  background: var(--o-chip);
+  color: var(--o-muted);
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.kw-tag.is-dc { color: var(--o-ink); }
+.kw-tag.is-hpc { border-color: var(--o-accent-soft2); background: var(--o-accent-soft); color: var(--o-accent-ink); }
+.kw-tag.is-unknown { color: var(--o-faint); }
+
+/* ═══════════════════ Prix ═══════════════════
+   Valeur et unité sur deux lignes. Un tarif estimé (référence du réseau, pas
+   celui de la borne) s'efface d'un ton ; « gratuit » prend le vert des baisses
+   de prix. */
+.ev-price { display: inline-flex; flex-direction: column; align-items: flex-end; line-height: 1.2; }
+.ev-price-value { font-family: var(--font-heading); font-weight: 800; font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--o-ink); }
+.ev-price-unit { font-size: 11.5px; white-space: nowrap; color: var(--o-subtle); }
+.ev-price.is-estimated .ev-price-value { color: var(--o-muted); }
+.ev-price.is-free .ev-price-value { color: var(--o-down); }
+.ev-price.is-none .ev-price-value { color: var(--o-faint); }
+.ev-price[title] { cursor: help; }
+
+/* ═══════════════════ Bloc en tête ═══════════════════ */
+.ev-winner-price .ev-price { align-items: flex-start; }
+.ev-winner-price .ev-price-value { font-size: 22px; }
+.ev-winner-price .ev-price-unit { font-size: 13px; }
+.ev-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 6px; }
+.ev-prises { font-size: 13px; color: var(--o-muted); }
+.ev-reserved { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: var(--o-stale); }
+.ev-reserved .ic { width: 13px; height: 13px; }
+
+/* ═══════════════════ Tableau ═══════════════════
+   Gabarit du tableau carburant (style.css) : rang · borne · distance ·
+   puissance · prix. Les colonnes ne sont redéfinies qu'au-dessus de 640 px,
+   pour laisser au téléphone sa ligne repliée (puissance, prix dessous). Le
+   prix reste visible sur tablette, où le tableau carburant masque sa
+   dernière colonne. */
+.ev-row { color: var(--o-ink); }
+@media (min-width: 760px) {
+  .ev-table tr { grid-template-columns: 44px minmax(0, 1fr) 84px 92px 132px; }
+}
+@media (min-width: 640px) and (max-width: 759.98px) {
+  .ev-table tr { grid-template-columns: 36px minmax(0, 1fr) 70px 80px 116px; }
+  .ev-table .col-extra { display: block; }
+}
+.row-lock { display: inline-flex; margin-left: 6px; vertical-align: -2px; color: var(--o-stale); cursor: help; }
+.row-lock .ic { width: 13px; height: 13px; }
+
+/* ═══════════════════ Carte ═══════════════════
+   Épingles de style.css (étiquette et pointe), aux tons des classes de
+   puissance : normale sur fond clair (la valeur par défaut), rapide à
+   l'encre, ultra-rapide cerclée d'accent. La première du tri garde l'accent
+   plein de .pin-best. */
+.pin-ev-dc .pin-label { background: var(--o-ink); color: var(--o-bg); }
+.pin-ev-dc::after { background: var(--o-ink); }
+.pin-ev-hpc .pin-label { color: var(--o-accent-ink); box-shadow: inset 0 0 0 2px var(--o-accent), 0 6px 16px -4px rgba(24, 24, 27, .4); }
+.pin-ev-unknown .pin-label { color: var(--o-subtle); }
+
+/* ═══════════════════ Fiche détail ═══════════════════
+   Panneau de style.css ; le bloc principal donne la puissance au lieu du
+   prix au litre. */
+.ev-sheet-pdc { font-size: 13px; color: var(--o-subtle); }
+.ev-sheet-price { display: flex; flex-direction: column; gap: 6px; }
+.ev-sheet-price .ev-price { flex-direction: row; align-items: baseline; gap: 8px; }
+.ev-sheet-price .ev-price-value { font-size: 24px; }
+.ev-sheet-price .ev-price-unit { font-size: 13px; }
+.ev-sheet-price p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--o-muted); }
+
+.ev-levels li { align-items: center; flex-wrap: wrap; gap: 6px 10px; }
+.ev-level-pdc { font-family: var(--font-heading); font-weight: 800; font-size: 13px; color: var(--o-muted); }
+.ev-level-prises { flex: 1 1 140px; min-width: 0; font-size: 13px; color: var(--o-text); }
+.ev-level-price { font-family: var(--font-heading); font-weight: 800; font-size: 13px; font-variant-numeric: tabular-nums; }
+
+.ev-declared {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--o-radius-md);
+  background: var(--o-chip);
+  list-style: none;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--o-text);
+  overflow-wrap: anywhere;
+}
+.ev-declared li + li { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--o-line); }
+
+.ev-facts { display: flex; flex-direction: column; margin: 0; border: 1px solid var(--o-line-soft); border-radius: 14px; overflow: hidden; }
+.ev-facts > div { display: flex; gap: 12px; padding: 10px 14px; font-size: 14px; }
+.ev-facts > div + div { border-top: 1px solid var(--o-line-soft); }
+.ev-facts dt { flex: none; width: 112px; font-weight: 500; color: var(--o-muted); }
+.ev-facts dd { margin: 0; min-width: 0; color: var(--o-ink); overflow-wrap: anywhere; }
+
+/* ═══════════════════ Notes ═══════════════════ */
+.notice-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ev-source { margin: 4px 2px 0; max-width: 80ch; font-size: 12.5px; line-height: 1.5; color: var(--o-subtle); }

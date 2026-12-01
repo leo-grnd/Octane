@@ -46,6 +46,13 @@
   --o-down: #15803d;
   --o-up: #b91c1c;
   --o-stale: #c2410c;
+  /* Couleurs des jours Tempo (Borne maison). Le rouge Tempo, plus froid que
+     l'accent, ne s'y confond pas ; le blanc, posé sur une surface blanche, se
+     lit grâce au filet --o-tempo-edge que portent toutes les pastilles. */
+  --o-tempo-bleu: #2156d9;
+  --o-tempo-blanc: #ffffff;
+  --o-tempo-rouge: #c8102e;
+  --o-tempo-edge: rgba(24, 24, 27, .18);
   /* Fond de carte : décor du haut de page, et tuiles de la vue Carte. */
   --o-map-filter: grayscale(1) contrast(1.15);
   --o-map-op: .17;
@@ -107,6 +114,10 @@
   --o-down: #4ade80;
   --o-up: #ef4444;
   --o-stale: #fb923c;
+  --o-tempo-bleu: #5b8cff;
+  --o-tempo-blanc: #f4f4f5;
+  --o-tempo-rouge: #f0435a;
+  --o-tempo-edge: rgba(255, 255, 255, .16);
   --o-map-filter: grayscale(1) invert(.92) contrast(.9);
   --o-map-op: .2;
   --o-tile-filter: grayscale(1) invert(.9) contrast(.9) brightness(.95);
@@ -312,6 +323,20 @@ textarea.input { min-height: 90px; padding: 12px 14px; resize: vertical; }
 .seg-opt input { position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none; }
 .seg-opt svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
+/* — Bascule de rubrique (« Carburant / Électrique ») —
+   Même dessin que .seg, mais avec deux liens : le curseur se pose sous
+   l'option marquée aria-current (« page » sur la page de la rubrique, « true »
+   sur une page qui en relève, comme Borne maison pour l'électrique). Hors
+   rubrique (Comment ça marche, mentions légales…), aucune option n'est
+   courante et le curseur s'efface. */
+.seg-nav { flex: none; }
+.seg-nav::before { opacity: 0; transition: left .25s cubic-bezier(.16, 1, .3, 1), opacity .2s; }
+.seg-nav:has(.seg-opt[aria-current])::before { opacity: 1; }
+.seg-nav:has(.seg-opt:last-child[aria-current])::before { left: 50%; }
+.seg-nav .seg-opt { min-height: 36px; padding: 0 16px; text-decoration: none; }
+.seg-nav .seg-opt[aria-current] { color: var(--o-ink); }
+.seg-nav .seg-opt:focus-visible { outline: 2px solid var(--o-accent); outline-offset: -2px; border-radius: var(--o-radius-pill); }
+
 /* — Cartes — */
 .card {
   display: flex;
@@ -352,6 +377,78 @@ textarea.input { min-height: 90px; padding: 12px 14px; resize: vertical; }
 }
 .table td { padding: 14px 16px; border-bottom: 1px solid var(--o-line-soft); }
 .table tbody tr:hover { background: var(--o-hover); }
+
+/* — Double curseur (« de 20 % à 80 % ») —
+   Deux input[type=range] superposés sur une piste commune ; seuls leurs
+   boutons captent le pointeur. Le script pose --from et --to (en %) pour
+   remplir l'intervalle. La piste est rentrée d'un demi-bouton de chaque côté,
+   pour que le remplissage tombe pile sous le centre des boutons. */
+.range-dual { --from: 20%; --to: 80%; --thumb: 22px; position: relative; height: 36px; }
+.range-dual-track {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--thumb) / 2);
+  right: calc(var(--thumb) / 2);
+  height: 6px;
+  margin-top: -3px;
+  border-radius: var(--o-radius-pill);
+  background: var(--o-chip);
+  box-shadow: inset 0 0 0 1px var(--o-line-soft);
+}
+.range-dual-fill { position: absolute; top: 0; bottom: 0; left: var(--from); right: calc(100% - var(--to)); border-radius: inherit; background: var(--o-accent); }
+.range-dual input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: none;
+  pointer-events: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.range-dual input::-webkit-slider-runnable-track { height: 100%; background: none; border: 0; }
+.range-dual input::-moz-range-track { background: none; border: 0; }
+.range-dual input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: var(--thumb);
+  height: var(--thumb);
+  margin-top: calc((36px - var(--thumb)) / 2);
+  border: 2px solid var(--o-accent);
+  border-radius: 50%;
+  background: var(--o-surface);
+  box-shadow: var(--o-sh-thumb);
+  pointer-events: auto;
+  cursor: grab;
+}
+.range-dual input::-moz-range-thumb {
+  width: calc(var(--thumb) - 4px);
+  height: calc(var(--thumb) - 4px);
+  border: 2px solid var(--o-accent);
+  border-radius: 50%;
+  background: var(--o-surface);
+  box-shadow: var(--o-sh-thumb);
+  pointer-events: auto;
+  cursor: grab;
+}
+.range-dual input:focus-visible { outline: none; }
+.range-dual input:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px var(--o-accent-soft2); }
+.range-dual input:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px var(--o-accent-soft2); }
+
+/* — Pastille de couleur Tempo — (data-color="bleu" | "blanc" | "rouge") ;
+   couleur inconnue ou à venir : fond neutre. */
+.tempo-swatch {
+  display: inline-block;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  background: var(--o-chip);
+  box-shadow: inset 0 0 0 1px var(--o-tempo-edge);
+}
+.tempo-swatch[data-color="bleu"] { background: var(--o-tempo-bleu); }
+.tempo-swatch[data-color="blanc"] { background: var(--o-tempo-blanc); }
+.tempo-swatch[data-color="rouge"] { background: var(--o-tempo-rouge); }
 
 /* Pastille d'icône sur fond d'accent pâle (hero, géolocalisation). */
 .icon-chip {
@@ -462,13 +559,21 @@ textarea.input { min-height: 90px; padding: 12px 14px; resize: vertical; }
 :root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
 .theme-toggle .icon-moon { width: 17px; height: 17px; }
 
+/* Bascule de rubrique : entre le logo et les liens, les deux marges
+   automatiques se partageant l'espace libre. */
+.site-nav > .seg-nav { margin-right: auto; }
+
 /* Un seul lien dans l'en-tête : pas de menu burger. Sur téléphone, le lien
    se resserre pour tenir à côté du logo ; sous 360 px, son libellé ne tient
    plus et l'icône prend sa place (le libellé reste lu par les lecteurs
-   d'écran). */
+   d'écran). La bascule de rubrique passe alors sur sa propre ligne, pleine
+   largeur : à côté du logo, elle ne tiendrait qu'en icônes, et « Carburant /
+   Électrique » se lit mieux qu'une pompe et un éclair. */
 @media (max-width: 639.98px) {
   .nav-sep { display: none; }
   .nav-link { padding: 0 10px; }
+  .site-nav { flex-wrap: wrap; height: auto; padding: 10px 0 2px; row-gap: 10px; }
+  .site-nav > .seg-nav { order: 1; flex: 1 1 100%; margin-right: 0; }
 }
 @media (max-width: 359.98px) {
   .nav-link {

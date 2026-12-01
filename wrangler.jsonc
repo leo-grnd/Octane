@@ -26,5 +26,11 @@
     { "pattern": "octane-carburant.fr", "custom_domain": true }
   ],
 
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+
+  // Aperçus des branches autres que main : Workers Builds y lance
+  // `npx wrangler preview`, qui refuse de tourner sans ce bloc (vide suffit :
+  // fichiers statiques et compatibilité restent au niveau racine). Sans lui,
+  // chaque branche échouait à « missing a `previews` block ».
+  "previews": {}
 }

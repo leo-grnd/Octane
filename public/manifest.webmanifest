@@ -1,7 +1,7 @@
 {
-  "name": "Octane — Prix carburants",
+  "name": "Octane — Carburant et recharge",
   "short_name": "Octane",
-  "description": "Comparateur en temps réel des prix du carburant en France.",
+  "description": "Prix des carburants en temps réel, bornes de recharge autour de toi, couleur Tempo et coût de la recharge à la maison.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -34,6 +34,11 @@
       "type": "image/svg+xml",
       "purpose": "any"
     }
+  ],
+  "shortcuts": [
+    { "name": "Carburant", "short_name": "Carburant", "description": "La station la moins chère autour de toi", "url": "./" },
+    { "name": "Bornes de recharge", "short_name": "Bornes", "description": "La borne la plus proche ou la plus rapide", "url": "./electrique" },
+    { "name": "Borne maison", "short_name": "Maison", "description": "Couleur Tempo et coût de ta recharge", "url": "./borne-maison" }
   ],
   "categories": ["utilities", "travel", "navigation"]
 }

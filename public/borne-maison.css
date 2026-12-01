@@ -1,0 +1,250 @@
+/* Page Borne maison (option Tempo d'EDF), posée sur design-system.css. Les
+   couleurs des jours viennent des tokens --o-tempo-* ; tout le reste, des
+   tokens du site. */
+
+main > .card,
+main > .tempo-days,
+main > .tempo-cols { margin-top: 16px; }
+
+.tempo-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--o-subtle);
+}
+.tempo-h { margin: 0 0 6px; font-size: 20px; letter-spacing: -0.015em; }
+.tempo-foot { margin: 8px 0 0; font-size: 13px; line-height: 1.55; color: var(--o-subtle); }
+
+/* Squelette de chargement (même dessin que celui de l'outil carburant). */
+.tempo-day .sk { border-radius: 6px; background: var(--o-chip); animation: octFade 1.4s ease-in-out infinite; }
+.tempo-day .sk-name { width: 60%; height: 22px; }
+.tempo-day .sk-price { width: 80%; height: 64px; border-radius: var(--o-radius-md); }
+.tempo-day .sk-addr { width: 90%; height: 14px; }
+
+/* ═══════════════════ Journée en cours et suivante ═══════════════════
+   Deux cartes côte à côte, un liseré de la couleur du jour en tête. La
+   journée en cours porte le prix du moment, à l'échelle du prix du bloc
+   « Le moins cher » de l'accueil. */
+.tempo-days { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+@media (min-width: 760px) {
+  .tempo-days { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+}
+.tempo-day { position: relative; overflow: hidden; gap: 14px; }
+.tempo-day::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 6px;
+  background: var(--o-chip);
+  box-shadow: inset 0 -1px 0 var(--o-tempo-edge);
+}
+.tempo-day[data-color="bleu"]::before { background: var(--o-tempo-bleu); }
+.tempo-day[data-color="blanc"]::before { background: var(--o-tempo-blanc); }
+.tempo-day[data-color="rouge"]::before { background: var(--o-tempo-rouge); }
+
+.tempo-day-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.tempo-date { font-size: 14px; color: var(--o-muted); }
+.tempo-date::first-letter { text-transform: uppercase; }
+.tempo-day-color { display: flex; align-items: center; gap: 14px; }
+.tempo-swatch-lg { width: 40px; height: 40px; border-radius: var(--o-radius-md); }
+.tempo-day-name { font-family: var(--font-heading); font-weight: 800; font-size: clamp(30px, 4.4vw, 44px); line-height: 1; letter-spacing: -0.03em; color: var(--o-ink); }
+.tempo-day-name.is-pending { font-size: clamp(22px, 3vw, 28px); color: var(--o-muted); }
+.tempo-day-note { margin: 0; font-size: 14px; color: var(--o-muted); }
+
+.tempo-day-now {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 6px;
+  margin-top: 4px;
+  padding-top: 16px;
+  border-top: 1px solid var(--o-line-soft);
+}
+.tempo-slot {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 12px;
+  border-radius: var(--o-radius-pill);
+  background: var(--o-chip);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--o-text);
+}
+.tempo-slot[data-slot="hc"] { background: var(--o-accent-soft); color: var(--o-accent-ink); }
+.tempo-price {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: clamp(52px, 9vw, 84px);
+  line-height: .95;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+  color: var(--o-ink);
+}
+.tempo-unit { margin-left: 8px; font-size: 18px; font-weight: 700; letter-spacing: 0; color: var(--o-subtle); }
+.tempo-cap { font-size: 13px; color: var(--o-subtle); }
+
+/* ═══════════════════ Conseil ═══════════════════
+   Le point du sur-titre prend le ton du conseil : vert (feu vert), orange
+   (à décaler si possible), rouge (à éviter). */
+.tempo-advice { gap: 10px; }
+.tempo-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--o-faint); }
+.tempo-advice[data-level="bon"] .tempo-dot { background: var(--o-down); }
+.tempo-advice[data-level="moyen"] .tempo-dot { background: var(--o-stale); }
+.tempo-advice[data-level="danger"] .tempo-dot { background: var(--o-up); }
+.tempo-advice-title { margin: 0; font-size: clamp(22px, 3vw, 30px); letter-spacing: -0.02em; }
+.tempo-advice-detail { margin: 0; max-width: 70ch; font-size: 15px; line-height: 1.55; color: var(--o-text); }
+.tempo-advice-tip { margin: 0; font-size: 15px; font-weight: 600; color: var(--o-ink); }
+.tempo-countdown { align-self: flex-start; margin-top: 4px; }
+
+/* ═══════════════════ Grille et quotas ═══════════════════ */
+.tempo-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+@media (min-width: 900px) {
+  .tempo-cols { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+}
+.tempo-grid-wrap { overflow-x: auto; margin: 4px -4px 0; }
+.tempo-grid th, .tempo-grid td { padding: 12px 10px; }
+.tempo-grid thead th { vertical-align: bottom; }
+.tempo-th-sub { display: block; margin-top: 2px; font-size: 11px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--o-faint); }
+.tempo-grid tbody th { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--o-ink); }
+.tempo-grid td { font-family: var(--font-heading); font-weight: 800; font-size: 17px; font-variant-numeric: tabular-nums; }
+.tempo-grid td.is-current { background: var(--o-accent-soft); color: var(--o-accent-ink); box-shadow: inset 0 0 0 2px var(--o-accent); border-radius: var(--o-radius-sm); }
+.tempo-grid tbody tr:hover { background: none; }
+.tempo-grid-warn { display: block; margin-top: 8px; padding: 10px 12px; border-radius: var(--o-radius-md); background: var(--o-accent-soft); color: var(--o-accent-ink); }
+
+.tempo-quotas { display: flex; flex-direction: column; gap: 16px; margin-top: 8px; }
+.tempo-quota-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.tempo-quota-name { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; }
+.tempo-quota-count { font-size: 14px; color: var(--o-muted); font-variant-numeric: tabular-nums; }
+.tempo-quota-count strong { font-family: var(--font-heading); font-size: 18px; color: var(--o-ink); }
+.tempo-bar { height: 10px; margin-top: 8px; overflow: hidden; border-radius: var(--o-radius-pill); background: var(--o-chip); }
+.tempo-bar span { display: block; height: 100%; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--o-tempo-edge); }
+.tempo-bar [data-color="bleu"] { background: var(--o-tempo-bleu); }
+.tempo-bar [data-color="blanc"] { background: var(--o-tempo-blanc); }
+.tempo-bar [data-color="rouge"] { background: var(--o-tempo-rouge); }
+.tempo-quota-left { margin-top: 6px; font-size: 13px; color: var(--o-subtle); }
+
+/* ═══════════════════ Calendrier ═══════════════════
+   Une colonne par semaine, du lundi au dimanche ; défile horizontalement
+   sur téléphone. */
+.tempo-cal-card { --cell: 13px; --gap: 3px; }
+.tempo-cal-scroll { overflow-x: auto; padding: 8px 2px 6px; }
+.tempo-cal-months,
+.tempo-cal { display: grid; grid-auto-flow: column; grid-auto-columns: var(--cell); gap: var(--gap); }
+.tempo-cal-months { margin-left: calc(var(--cell) + 10px); height: 18px; font-size: 11px; color: var(--o-subtle); }
+.tempo-cal-months span { white-space: nowrap; }
+.tempo-cal-body { display: flex; gap: 10px; }
+.tempo-cal-dows { display: grid; grid-template-rows: repeat(7, var(--cell)); gap: var(--gap); width: var(--cell); font-size: 10px; line-height: var(--cell); color: var(--o-faint); }
+.tempo-cal { grid-template-rows: repeat(7, var(--cell)); }
+.tempo-cal-cell { width: var(--cell); height: var(--cell); border-radius: 3px; background: var(--o-chip); box-shadow: inset 0 0 0 1px var(--o-tempo-edge); }
+.tempo-cal-cell.is-pad { visibility: hidden; }
+.tempo-cal-cell[data-color="bleu"] { background: var(--o-tempo-bleu); }
+.tempo-cal-cell[data-color="blanc"] { background: var(--o-tempo-blanc); }
+.tempo-cal-cell[data-color="rouge"] { background: var(--o-tempo-rouge); }
+/* À venir : case grise pleine, sans filet, pour ne pas se confondre avec
+   un jour blanc (case claire cerclée). */
+.tempo-cal-cell[data-color="futur"] { background: var(--o-line-soft); box-shadow: none; }
+.tempo-cal-cell[data-color="blanc"] { box-shadow: inset 0 0 0 1.5px var(--o-faint); }
+.tempo-cal-cell.is-today { outline: 2px solid var(--o-ink); outline-offset: 1px; }
+.tempo-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 8px; font-size: 13px; color: var(--o-muted); }
+.tempo-legend > span { display: inline-flex; align-items: center; gap: 8px; }
+.tempo-swatch-future { background: var(--o-line-soft); box-shadow: none; }
+.tempo-legend .tempo-swatch[data-color="blanc"] { box-shadow: inset 0 0 0 1.5px var(--o-faint); }
+
+/* ═══════════════════ Contrat ═══════════════════
+   « Option Tempo / Autre contrat » : hors Tempo, toutes les sections Tempo
+   disparaissent (.tempo-only), le choix du tarif apparaît (.autre-only). */
+.contract-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.contract-seg { width: 340px; max-width: 100%; }
+.contract-hint { flex: 1 1 260px; margin: 0; font-size: 13px; line-height: 1.5; color: var(--o-subtle); }
+.no-tempo .tempo-only { display: none !important; }
+body:not(.no-tempo) .autre-only { display: none !important; }
+@media (max-width: 639.98px) {
+  .contract-seg { width: 100%; }
+}
+
+/* ═══════════════════ Simulateur ═══════════════════
+   Formulaire à gauche, résultats à droite (empilés sur téléphone). Les
+   champs viennent de style.css ; le double curseur, du design system. */
+.sim { gap: 4px; }
+.sim-intro { margin-top: 0; }
+.sim-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 16px; }
+@media (min-width: 900px) {
+  .sim-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 32px; }
+}
+.sim-form { display: flex; flex-direction: column; gap: 16px; }
+.sim-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+@media (min-width: 560px) {
+  .sim-row { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+}
+.sim-row[hidden] { display: none; }
+.sim-label { display: block; margin-bottom: 7px; font-size: 13px; font-weight: 500; color: var(--o-muted); }
+.sim-label strong { color: var(--o-ink); font-weight: 700; }
+.sim-levels .range-dual { margin: 0 -2px; }
+
+.sim-tariff { display: flex; flex-direction: column; gap: 12px; min-width: 0; margin: 0; padding: 16px 0 0; border: 0; border-top: 1px solid var(--o-line-soft); }
+.sim-tariff legend { float: left; width: 100%; padding: 0; }
+.sim-hc[hidden],
+.sim-tariff .field[hidden] { display: none; }
+.sim-hc-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 14px; color: var(--o-muted); }
+.sim-hc-row > span { flex: none; width: 1.6em; }
+.sim-hc-row .field-box { flex: 1; height: 44px; }
+.sim-hc-row select:disabled { color: var(--o-faint); }
+.sim-hc .tempo-foot { margin-top: 8px; }
+
+.sim-results { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.sim-empty { margin: 0; padding: 20px; border-radius: var(--o-radius-lg); background: var(--o-chip); font-size: 14px; color: var(--o-muted); }
+.sim-key {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 18px 20px;
+  border-radius: var(--o-radius-lg);
+  background: var(--o-chip);
+}
+.sim-cost {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: clamp(40px, 6vw, 60px);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--o-ink);
+}
+.sim-cost-sub { font-size: 14px; color: var(--o-muted); }
+.sim-cost-sub::first-letter { text-transform: uppercase; }
+
+.sim-facts { display: flex; flex-direction: column; margin: 0; border: 1px solid var(--o-line-soft); border-radius: 14px; overflow: hidden; }
+.sim-facts > div { display: flex; gap: 12px; padding: 10px 14px; font-size: 14px; }
+.sim-facts > div + div { border-top: 1px solid var(--o-line-soft); }
+.sim-facts dt { flex: none; width: 76px; font-weight: 500; color: var(--o-muted); }
+.sim-facts dd { margin: 0; min-width: 0; color: var(--o-text); }
+.sim-facts strong { color: var(--o-ink); }
+
+.sim-saving { margin: 0; padding: 12px 14px; border-radius: var(--o-radius-md); background: var(--o-accent-soft); font-size: 14px; font-weight: 600; color: var(--o-accent-ink); }
+
+.sim-scenarios { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border: 1px solid var(--o-line-soft); border-radius: 14px; overflow: hidden; }
+.sim-scenarios li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; }
+.sim-scenarios li + li { border-top: 1px solid var(--o-line-soft); }
+.sim-scenarios li.is-best { background: var(--o-accent-soft); }
+.sim-sc-label { display: flex; flex-direction: column; min-width: 0; font-weight: 600; color: var(--o-ink); }
+.sim-sc-sub { font-size: 12.5px; font-weight: 400; color: var(--o-subtle); }
+.sim-sc-sub::first-letter { text-transform: uppercase; }
+.sim-sc-cost { display: flex; flex-direction: column; align-items: flex-end; flex: none; font-family: var(--font-heading); font-weight: 800; font-size: 17px; font-variant-numeric: tabular-nums; text-align: right; }
+.sim-sc-cost .sim-sc-sub { font-family: var(--font-body); }
+.sim-scenarios li.is-best .sim-sc-cost { color: var(--o-accent-ink); }
+
+.sim-h { margin: 4px 0 0; font-size: 15px; letter-spacing: -0.01em; }
+.sim-compare th[scope="row"] { display: flex; align-items: center; gap: 10px; }
+
+/* ═══════════════════ Source et état ═══════════════════ */
+.tempo-status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 16px 2px 0; font-size: 12.5px; color: var(--o-subtle); }
+
+@media (prefers-reduced-motion: reduce) {
+  .tempo-day .sk { animation: none; }
+}

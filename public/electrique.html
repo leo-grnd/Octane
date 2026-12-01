@@ -31,8 +31,17 @@
   <link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="fonts/archivo.css" />
   <link rel="stylesheet" href="design-system.css" />
+  <!-- Formulaire, résultats et tableau : composants de l'outil carburant
+       (style.css), complétés par electrique.css. -->
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="electrique.css" />
+  <link rel="preconnect" href="https://odre.opendatasoft.com" />
+  <link rel="preconnect" href="https://data.geopf.fr" />
 </head>
 <body>
+  <div id="offlineBanner" class="offline-banner hidden" role="status" aria-live="polite">
+    <span aria-hidden="true">⚠</span> Hors ligne — résultats potentiellement périmés
+  </div>
   <div class="backdrop" aria-hidden="true"></div>
   <div class="page">
     <header>
@@ -61,7 +70,7 @@
          Tempo du jour et coût d'une recharge). -->
     <section class="hero">
       <h1>La recharge<span class="dot">.</span><br /><em>La plus proche.</em><br />Autour de toi<span class="dot">.</span></h1>
-      <div class="hero-card">
+      <div class="hero-card ev-home-card">
         <div class="hero-card-head">
           <span class="icon-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 12V8.964"/><path d="M14 12V8.964"/><path d="M15 12a1 1 0 0 1 1 1v2a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-2a1 1 0 0 1 1-1z"/><path d="M8.5 21H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2v-2"/></svg></span>
           <span class="hero-kicker">Borne maison ?</span>
@@ -73,11 +82,91 @@
       </div>
     </section>
 
-    <!-- Provisoire : la recherche de bornes remplace cette carte à l'étape
-         suivante du volet électrique. -->
-    <section class="card" aria-labelledby="wipTitle">
-      <h2 id="wipTitle">Recherche de bornes : en construction</h2>
-      <p class="text-muted">Bientôt ici : les bornes autour de toi, triées par proximité ou par puissance, avec leur prix quand il est connu.</p>
+    <section class="search-panel" aria-label="Recherche de bornes">
+      <div class="search-grid ev-grid">
+        <div class="field field-address">
+          <label for="address">Adresse ou ville</label>
+          <div class="field-box">
+            <svg class="field-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+            <input id="address" type="text" placeholder="12 rue de la Paix, Paris" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="suggestions" aria-expanded="false" />
+          </div>
+          <ul id="suggestions" class="suggestions hidden" role="listbox" aria-label="Suggestions d'adresses"></ul>
+        </div>
+        <div class="field field-prise">
+          <label for="prise">Prise</label>
+          <div class="field-box">
+            <select id="prise">
+              <option value="">Toutes les prises</option>
+              <option value="ccs">Combo CCS</option>
+              <option value="type2">Type 2</option>
+              <option value="chademo">CHAdeMO</option>
+            </select>
+            <svg class="field-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </div>
+        </div>
+        <div class="field field-kw">
+          <label for="kwMin">Puissance</label>
+          <div class="field-box">
+            <select id="kwMin">
+              <option value="0">Toutes</option>
+              <option value="22">22 kW et plus</option>
+              <option value="50">50 kW et plus</option>
+              <option value="150">150 kW et plus</option>
+            </select>
+            <svg class="field-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </div>
+        </div>
+        <div class="field field-radius">
+          <label for="radius">Rayon<span class="sr-only"> en kilomètres</span></label>
+          <div class="field-box">
+            <input id="radius" type="number" min="1" max="20" value="5" inputmode="numeric" />
+            <span class="field-unit" aria-hidden="true">km</span>
+          </div>
+        </div>
+        <div class="search-opts">
+          <button id="geolocBtn" class="geo-btn" type="button">
+            <span class="geo-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h3"/><path d="M19 12h3"/><path d="M12 2v3"/><path d="M12 19v3"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/></svg></span>
+            <span class="geo-text">
+              <span class="geo-label">Utiliser ma position actuelle</span>
+              <span class="geo-sub">Remplit l’adresse automatiquement</span>
+            </span>
+          </button>
+          <div class="distance-mode">
+            <span id="triLabel" class="distance-mode-label">Ce qui prime</span>
+            <!-- Sélecteur à deux options du design system : la case doit être
+                 imbriquée dans le label, le curseur s'appuyant sur `:has`. -->
+            <div class="seg" role="radiogroup" aria-labelledby="triLabel">
+              <label class="seg-opt" title="Les bornes les plus proches d'abord">
+                <input type="radio" name="tri" value="proche" checked />
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>Au plus proche
+              </label>
+              <label class="seg-opt" title="Les bornes les plus puissantes d'abord">
+                <input type="radio" name="tri" value="rapide" />
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg>Au plus rapide
+              </label>
+            </div>
+          </div>
+        </div>
+        <button id="searchBtn" class="search-cta" type="button" aria-label="Lancer la recherche de bornes">
+          <span class="cta-idle">Chercher</span><span class="cta-busy" aria-hidden="true">Recherche…</span>
+          <svg class="cta-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="cta-spinner" aria-hidden="true"></span>
+        </button>
+      </div>
+    </section>
+
+    <div id="status" class="status hidden" role="status" aria-live="polite"></div>
+
+    <section id="results" class="results hidden" aria-label="Bornes trouvées">
+      <div class="results-header">
+        <div class="results-heading">
+          <h2 id="resultsTitle" class="results-meta">Résultats</h2>
+          <div id="resultsCount" class="results-count" aria-live="polite"></div>
+        </div>
+      </div>
+      <div id="resultsTop" class="results-top" aria-live="polite"></div>
+      <div id="stationList" class="station-list" aria-live="polite" aria-busy="false"></div>
+      <p class="ev-source">Prix publiés par les bornes dans la base nationale (IRVE) ; à défaut, tarif public sans abonnement du réseau, relevé en octobre 2026 et marqué « estimé ». Le prix affiché à la borne fait foi.</p>
     </section>
     </main>
   </div>
@@ -125,5 +214,8 @@
   </footer>
 
   <script src="site.js" defer></script>
+  <script src="core.js" defer></script>
+  <script src="ev-tarifs.js" defer></script>
+  <script src="electrique.js" defer></script>
 </body>
 </html>

@@ -379,6 +379,9 @@ régénérer qu'elle). Le script vérifie les dimensions de chaque image produit
 | Fichier | Rôle |
 |--|--|
 | `index.html` · `app.js` · `style.css` | L'outil : appels API, rendu, cache, historique |
+| `electrique.html` · `.css` · `.js` | Bornes de recharge publiques autour d'un lieu (base IRVE via ODRE) : tri au plus proche ou au plus rapide, filtres de prise et de puissance |
+| `ev-tarifs.js` | Lecture des prix publiés par les bornes et tarifs de référence des grands réseaux (datés) — **seul fichier à retoucher quand un réseau change ses prix** |
+| `borne-maison.html` | Couleur Tempo et coût de la recharge à la maison (en construction) |
 | `core.js` | Socle commun des pages outils, chargé avant le script de la page : échappement, barre d'état, erreurs lisibles, cache, géocodage, champ adresse (autocomplétion, recherches récentes, géolocalisation), fond de carte, bandeau hors ligne, service worker |
 | `alertes.html` · `.css` · `.js` | Composition d'une alerte quotidienne + aperçu du jour — **en sommeil** : aucun lien n'y mène, hors sitemap, `noindex` |
 | `comment-ca-marche.html` · `.css` · `.js` | Page d'explication et ses animations |
@@ -406,6 +409,7 @@ régénérer qu'elle). Le script vérifie les dimensions de chaque image produit
 | `scripts/build-brands.mjs` · `build_brands.py` | Scrape OSM → `public/data/osm/brands.json` (Node ou Python stdlib) |
 | `scripts/build-stations.mjs` | Fiches officielles + adresses IGN → `public/data/stations/` (Node, sans dépendance) |
 | `scripts/send-alerts.mjs` | Envoi des alertes quotidiennes (Node, sans dépendance) |
+| `scripts/test-ev-tarifs.mjs` | Test de la lecture des prix des bornes, sur des chaînes réelles de la base : `node --test scripts/test-ev-tarifs.mjs` |
 | `data/alerts/state.json` | Prix de la veille + anti-doublon (empreintes, écrit par la CI) |
 | `.github/workflows/build-brands.yml` | Cron mensuel GHA (marques) |
 | `.github/workflows/build-stations.yml` | Cron mensuel GHA (noms, enseignes et adresses officiels) |

@@ -1,0 +1,95 @@
+/* Page Électrique (bornes de recharge), posée sur design-system.css et sur
+   style.css, dont elle reprend le formulaire, le bloc en tête, le tableau, les
+   notes et les squelettes. N'ajoute que ce qui lui est propre, en tokens --o-*
+   uniquement. */
+
+/* ═══════════════════ Formulaire ═══════════════════
+   Mêmes trois dispositions que l'accueil ; prise et puissance prennent la
+   place du carburant et du réservoir. */
+.search-grid.ev-grid { grid-template-areas: "addr addr" "prise prise" "kw rad" "opts opts" "cta cta"; }
+@media (min-width: 640px) {
+  .search-grid.ev-grid { grid-template-areas: "addr addr addr" "prise kw rad" "opts opts opts" "cta cta cta"; }
+}
+@media (min-width: 1024px) {
+  .search-grid.ev-grid {
+    grid-template-columns: minmax(0, 2.1fr) minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, .7fr) 168px;
+    grid-template-areas: "addr prise kw rad cta" "opts opts opts opts opts";
+  }
+}
+.ev-grid .field-prise { grid-area: prise; }
+.ev-grid .field-kw { grid-area: kw; }
+
+/* Encart « Borne maison ? » à droite du titre. Sur téléphone, il passerait
+   avant le formulaire en occupant presque un écran : il se réduit à une
+   ligne (icône, titre, bouton), sans son paragraphe. */
+@media (max-width: 639.98px) {
+  .ev-home-card { flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 12px 12px 18px; }
+  .ev-home-card p,
+  .ev-home-card .icon-chip { display: none; }
+  .ev-home-card .hero-card-actions .btn { min-height: 40px; padding: 0 16px; font-size: 14px; }
+}
+
+/* ═══════════════════ Puissance ═══════════════════
+   Trois classes, en tons du système plutôt qu'en couleurs nouvelles : la
+   recharge normale (jusqu'à 22 kW) reste neutre, la rapide passe à l'encre,
+   l'ultra-rapide (150 kW et plus) prend l'accent. */
+.kw-tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 9px;
+  border: 1px solid var(--o-line-soft);
+  border-radius: var(--o-radius-pill);
+  background: var(--o-chip);
+  color: var(--o-muted);
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.kw-tag.is-dc { color: var(--o-ink); }
+.kw-tag.is-hpc { border-color: var(--o-accent-soft2); background: var(--o-accent-soft); color: var(--o-accent-ink); }
+.kw-tag.is-unknown { color: var(--o-faint); }
+
+/* ═══════════════════ Prix ═══════════════════
+   Valeur et unité sur deux lignes. Un tarif estimé (référence du réseau, pas
+   celui de la borne) s'efface d'un ton ; « gratuit » prend le vert des baisses
+   de prix. */
+.ev-price { display: inline-flex; flex-direction: column; align-items: flex-end; line-height: 1.2; }
+.ev-price-value { font-family: var(--font-heading); font-weight: 800; font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--o-ink); }
+.ev-price-unit { font-size: 11.5px; white-space: nowrap; color: var(--o-subtle); }
+.ev-price.is-estimated .ev-price-value { color: var(--o-muted); }
+.ev-price.is-free .ev-price-value { color: var(--o-down); }
+.ev-price.is-none .ev-price-value { color: var(--o-faint); }
+.ev-price[title] { cursor: help; }
+
+/* ═══════════════════ Bloc en tête ═══════════════════ */
+.ev-winner-price .ev-price { align-items: flex-start; }
+.ev-winner-price .ev-price-value { font-size: 22px; }
+.ev-winner-price .ev-price-unit { font-size: 13px; }
+.ev-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 6px; }
+.ev-prises { font-size: 13px; color: var(--o-muted); }
+.ev-reserved { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: var(--o-stale); }
+.ev-reserved .ic { width: 13px; height: 13px; }
+
+/* ═══════════════════ Tableau ═══════════════════
+   Gabarit du tableau carburant (style.css) : rang · borne · distance ·
+   puissance · prix. Les colonnes ne sont redéfinies qu'au-dessus de 640 px,
+   pour laisser au téléphone sa ligne repliée (puissance, prix dessous). Le
+   prix reste visible sur tablette, où le tableau carburant masque sa
+   dernière colonne. */
+.ev-row { color: var(--o-ink); }
+@media (min-width: 760px) {
+  .ev-table tr { grid-template-columns: 44px minmax(0, 1fr) 84px 92px 132px; }
+}
+@media (min-width: 640px) and (max-width: 759.98px) {
+  .ev-table tr { grid-template-columns: 36px minmax(0, 1fr) 70px 80px 116px; }
+  .ev-table .col-extra { display: block; }
+}
+.row-lock { display: inline-flex; margin-left: 6px; vertical-align: -2px; color: var(--o-stale); cursor: help; }
+.row-lock .ic { width: 13px; height: 13px; }
+
+/* ═══════════════════ Notes ═══════════════════ */
+.notice-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ev-source { margin: 4px 2px 0; max-width: 80ch; font-size: 12.5px; line-height: 1.5; color: var(--o-subtle); }

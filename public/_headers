@@ -8,13 +8,14 @@
 #   style-src   : 'unsafe-inline' requis par les attributs style posés par
 #                 Leaflet et par le rendu (badges, popups)
 #   img-src     : tuiles du Plan IGN
-#   connect-src : prix (data.economie / opendatasoft), géocodage IGN,
-#                 routage FOSSGIS / OSRM, balise de mesure d'audience
+#   connect-src : prix (data.economie / opendatasoft), bornes de recharge
+#                 (odre.opendatasoft), géocodage IGN, routage FOSSGIS / OSRM,
+#                 balise de mesure d'audience
 #
 # Strict-Transport-Security sans « preload » : réversible tant que le domaine
 # n'est pas inscrit dans la liste de préchargement des navigateurs.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://data.economie.gouv.fr https://public.opendatasoft.com https://data.geopf.fr https://valhalla1.openstreetmap.de https://router.project-osrm.org https://routing.openstreetmap.de https://cloudflareinsights.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://data.economie.gouv.fr https://public.opendatasoft.com https://odre.opendatasoft.com https://data.geopf.fr https://valhalla1.openstreetmap.de https://router.project-osrm.org https://routing.openstreetmap.de https://cloudflareinsights.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY

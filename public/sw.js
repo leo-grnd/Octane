@@ -2,7 +2,7 @@
 // sans unregister manuel), stale-while-revalidate pour les ressources tierces, bypass total
 // pour les APIs de données.
 // Bump VERSION à chaque release pour invalider le cache.
-const VERSION = 'octane-v60';
+const VERSION = 'octane-v61';
 // URL canoniques, sans « .html » : Cloudflare redirige /page.html vers /page,
 // et une réponse redirigée mise en cache ne peut pas servir une navigation.
 const SHELL = [
@@ -21,6 +21,8 @@ const SHELL = [
   './style.css',
   './core.js',
   './app.js',
+  './electrique',
+  './borne-maison',
   './comment-ca-marche',
   './comment-ca-marche.css',
   './comment-ca-marche.js',

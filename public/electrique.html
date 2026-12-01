@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bornes de recharge autour de toi — OCTANE</title>
+  <meta name="description" content="Trouve la borne de recharge la plus proche ou la plus rapide autour de toi, avec son prix quand il est connu. Données officielles de la base nationale des bornes (IRVE)." />
+  <meta name="theme-color" content="#0f0f11" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f7f7f8" media="(prefers-color-scheme: light)" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="canonical" href="https://octane-carburant.fr/electrique" />
+  <!-- Applique le thème enregistré avant le premier rendu (évite le flash). -->
+  <script src="theme-init.js"></script>
+
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://octane-carburant.fr/electrique" />
+  <meta property="og:title" content="OCTANE — Bornes de recharge autour de toi" />
+  <meta property="og:description" content="La borne la plus proche ou la plus rapide autour de toi, avec son prix. Données officielles de la base nationale des bornes (IRVE)." />
+  <meta property="og:image" content="https://octane-carburant.fr/og-image.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Octane — Le plein. Le moins cher. Autour de toi. Prix officiels des carburants en France." />
+  <meta property="og:locale" content="fr_FR" />
+  <meta property="og:site_name" content="Octane" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://octane-carburant.fr/og-image.png" />
+
+  <link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="fonts/archivo.css" />
+  <link rel="stylesheet" href="design-system.css" />
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true"></div>
+  <div class="page">
+    <header>
+      <nav class="site-nav" aria-label="Navigation principale">
+        <a class="brand" href="./" aria-label="Octane — accueil">
+          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><circle class="arc" cx="16" cy="16" r="12"/><path class="needle" d="M16 16 23.5 9"/><circle class="hub" cx="16" cy="16" r="2.6"/></svg>
+          <span class="brand-word" aria-hidden="true">CTANE</span>
+        </a>
+        <div class="seg seg-nav" role="group" aria-label="Rubrique">
+          <a class="seg-opt" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 22h12"/><path d="M4 9h10"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2a2 2 0 0 0 2-2V9.83a2 2 0 0 0-.59-1.42L18 5"/></svg>Carburant</a>
+          <a class="seg-opt" href="electrique" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg>Électrique</a>
+        </div>
+        <div class="nav-links">
+          <a class="nav-link" href="comment-ca-marche"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><span class="nav-label">Comment ça marche</span></a>
+        </div>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <button id="themeToggle" class="icon-btn theme-toggle" type="button" aria-label="Changer de thème" title="Changer de thème">
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
+      </nav>
+    </header>
+
+    <main>
+    <!-- À droite du titre : le passage vers la recharge à la maison (couleur
+         Tempo du jour et coût d'une recharge). -->
+    <section class="hero">
+      <h1>La recharge<span class="dot">.</span><br /><em>La plus proche.</em><br />Autour de toi<span class="dot">.</span></h1>
+      <div class="hero-card">
+        <div class="hero-card-head">
+          <span class="icon-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 12V8.964"/><path d="M14 12V8.964"/><path d="M15 12a1 1 0 0 1 1 1v2a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-2a1 1 0 0 1 1-1z"/><path d="M8.5 21H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2v-2"/></svg></span>
+          <span class="hero-kicker">Borne maison ?</span>
+        </div>
+        <p>Tu recharges chez toi ? Vois la couleur Tempo du jour et ce que te coûtera ta prochaine recharge.</p>
+        <div class="hero-card-actions">
+          <a class="btn btn-primary" href="borne-maison">Borne maison</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Provisoire : la recherche de bornes remplace cette carte à l'étape
+         suivante du volet électrique. -->
+    <section class="card" aria-labelledby="wipTitle">
+      <h2 id="wipTitle">Recherche de bornes : en construction</h2>
+      <p class="text-muted">Bientôt ici : les bornes autour de toi, triées par proximité ou par puissance, avec leur prix quand il est connu.</p>
+    </section>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <a class="brand" href="./" aria-label="Octane — accueil">
+          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><circle class="arc" cx="16" cy="16" r="12"/><path class="needle" d="M16 16 23.5 9"/><circle class="hub" cx="16" cy="16" r="2.6"/></svg>
+          <span class="brand-word" aria-hidden="true">CTANE</span>
+        </a>
+        <p>Bornes de recharge publiques et coût de la recharge à la maison, en France.</p>
+      </div>
+      <div class="footer-col">
+        <h2 class="footer-title">Sources officielles</h2>
+        <div class="source">
+          <span class="source-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 22h18"/><path d="M6 18v-7"/><path d="M10 18v-7"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M12 2 20 7H4z"/></svg></span>
+          <span class="source-text"><span class="source-name">Base nationale des IRVE</span><a class="source-sub" href="https://www.data.gouv.fr/datasets/base-nationale-des-irve-infrastructures-de-recharge-pour-vehicules-electriques/" target="_blank" rel="noopener">Bornes · data.gouv.fr</a></span>
+        </div>
+        <div class="source">
+          <span class="source-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></svg></span>
+          <span class="source-text"><span class="source-name">Géoplateforme IGN</span><span class="source-sub">Géocodage · Plan IGN</span></span>
+        </div>
+        <div class="source">
+          <span class="source-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg></span>
+          <span class="source-text"><span class="source-name">Base Adresse Nationale</span><a class="source-sub" href="https://adresse.data.gouv.fr" target="_blank" rel="noopener">adresse.data.gouv.fr</a></span>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h2 class="footer-title">Données ouvertes</h2>
+        <div class="source">
+          <span class="source-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></span>
+          <span class="source-text"><span class="source-name">Open Data Réseaux Énergies</span><a class="source-sub" href="https://odre.opendatasoft.com" target="_blank" rel="noopener">Bornes · odre.opendatasoft.com</a></span>
+        </div>
+      </div>
+      <div class="footer-col footer-legal">
+        <h2 class="footer-title">Légal</h2>
+        <a class="footer-link" href="mentions-legales">Mentions légales</a>
+        <a class="footer-link" href="mentions-legales#confidentialite">Confidentialité</a>
+      </div>
+    </div>
+    <div class="footer-bar">
+      <div><span>octane-carburant.fr</span><span>Service indépendant, non affilié à l’administration ni aux opérateurs de recharge</span></div>
+    </div>
+  </footer>
+
+  <script src="site.js" defer></script>
+</body>
+</html>

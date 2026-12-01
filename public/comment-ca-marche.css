@@ -149,6 +149,10 @@ code {
 .outro h2 em { font-style: normal; color: var(--o-accent); }
 .outro p { max-width: 62ch; margin: 0 0 16px; font-size: 15px; line-height: 1.6; color: var(--o-text); }
 .cta-final { align-self: flex-start; }
+.outro-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+/* Pastilles Tempo dans les étiquettes de l'étape 08. */
+.vchip .tempo-swatch { margin-right: 2px; }
+#electrique { scroll-margin-top: 16px; }
 
 /* ---- Apparition au défilement ---- */
 .reveal { opacity: 0; transform: translateY(20px); transition: opacity .55s ease, transform .55s ease; }

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Comment ça marche — OCTANE</title>
-    <meta name="description" content="Comprendre OCTANE : comment trouver la station-service la moins chère autour de soi — carburants suivis, rayon, distance à vol d'oiseau ou par la route, et d'où viennent les données.">
+    <meta name="description" content="Comprendre OCTANE : trouver la station-service la moins chère autour de soi, les bornes de recharge les plus proches ou les plus rapides, la couleur Tempo du jour et le coût d'une recharge à la maison — et d'où viennent les données.">
     <meta name="theme-color" content="#0f0f11" media="(prefers-color-scheme: dark)">
     <meta name="theme-color" content="#f7f7f8" media="(prefers-color-scheme: light)">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -14,7 +14,7 @@
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://octane-carburant.fr/comment-ca-marche">
     <meta property="og:title" content="Comment ça marche — OCTANE">
-    <meta property="og:description" content="Comment Octane trouve la station la moins chère autour de toi : carburants suivis, rayon, distance à vol d'oiseau ou par la route, et d'où viennent les données.">
+    <meta property="og:description" content="Comment Octane trouve la station la moins chère et les bornes de recharge autour de toi, lit la couleur Tempo et calcule le coût d'une recharge à la maison.">
     <meta property="og:image" content="https://octane-carburant.fr/og-image.png">
     <meta property="og:image:type" content="image/png">
     <meta property="og:image:width" content="1200">
@@ -64,8 +64,9 @@
                     <span class="hero-kicker">Comment ça marche</span>
                 </div>
                 <p>OCTANE compare en direct les prix officiels des stations-service françaises et te montre, autour de
-                   toi, où faire le plein le moins cher — par prix <strong>et</strong> par distance. Gratuit, sans pub,
-                   sans compte.</p>
+                   toi, où faire le plein le moins cher — par prix <strong>et</strong> par distance. En électrique,
+                   il trouve les bornes autour de toi et calcule le coût de ta recharge à la maison
+                   (<a href="#electrique">voir plus bas</a>). Gratuit, sans pub, sans compte.</p>
             </div>
         </section>
 
@@ -189,12 +190,113 @@
             </li>
         </ol>
 
+        <p class="flow-intro" id="electrique">Et pour l'électrique <span class="arrow">↓</span></p>
+
+        <ol class="pipeline">
+
+            <li class="step reveal">
+                <div class="step-head"><span class="step-num">06</span><h2>Les bornes autour de toi</h2></div>
+                <div class="step-body">
+                    <div class="step-text">
+                        <p>La page <a href="electrique">Électrique</a> cherche les bornes publiques de la
+                           <strong>base nationale des bornes de recharge</strong> (IRVE), qui rassemble les
+                           déclarations des aménageurs, dans un rayon de <code>1</code> à <code>20 km</code>.</p>
+                        <p>Choisis <strong>ce qui prime</strong> : la borne <strong>la plus proche</strong>, ou
+                           <strong>la plus rapide</strong> (puissance maximale, puis distance). Filtre au besoin par
+                           type de prise et par puissance minimale.</p>
+                        <p>Une ligne de la liste, c'est un <strong>lieu</strong> : les stations d'un même opérateur
+                           déclarées au même endroit sont regroupées, et une déclaration remplacée par une plus
+                           récente est écartée.</p>
+                    </div>
+                    <div class="step-visual">
+                        <div class="vchips">
+                            <span class="tag tag-neutral vchip">📍 Au plus proche</span>
+                            <span class="tag tag-neutral vchip">⚡ Au plus rapide</span>
+                            <span class="tag tag-neutral vchip">Type 2 · Combo CCS · CHAdeMO</span>
+                            <span class="tag tag-neutral vchip">22 · 50 · 150 kW et plus</span>
+                        </div>
+                    </div>
+                </div>
+            </li>
+
+            <li class="step reveal">
+                <div class="step-head"><span class="step-num">07</span><h2>Le prix d'une borne</h2></div>
+                <div class="step-body">
+                    <div class="step-text">
+                        <p>Quand la borne <strong>publie son prix</strong> dans la base, Octane le lit (en euros, en
+                           centimes, hors taxes converti en TTC) et l'affiche tel quel, avec le texte d'origine dans
+                           sa fiche.</p>
+                        <p>Sinon, pour les grands réseaux (Ionity, Tesla, Electra, Izivia, Lidl…), Octane indique leur
+                           <strong>tarif public sans abonnement</strong>, daté et marqué <strong>« estimé »</strong>.
+                           Pour les autres : « prix non communiqué ».</p>
+                        <p>Le prix ne sert <strong>jamais au tri</strong> : il manque pour trop de bornes. Le prix
+                           affiché à la borne ou dans l'application de l'opérateur fait foi.</p>
+                    </div>
+                    <div class="step-visual">
+                        <div class="rank" aria-hidden="true">
+                            <div class="rank-row best"><span class="rank-medal">✓</span><span class="rank-name">Prix publié par la borne</span><span class="rank-price">0,39 €</span></div>
+                            <div class="rank-row"><span class="rank-medal">~</span><span class="rank-name">Tarif du réseau, estimé</span><span class="rank-price">0,55 €</span></div>
+                            <div class="rank-row"><span class="rank-medal">—</span><span class="rank-name">Prix non communiqué</span><span class="rank-price">?</span></div>
+                        </div>
+                    </div>
+                </div>
+            </li>
+
+            <li class="step reveal">
+                <div class="step-head"><span class="step-num">08</span><h2>Tempo, la couleur du jour</h2></div>
+                <div class="step-body">
+                    <div class="step-text">
+                        <p>Avec l'option <strong>Tempo</strong> d'EDF, le prix du kWh dépend de la couleur du jour
+                           (<strong>bleu</strong>, <strong>blanc</strong> ou <strong>rouge</strong>, fixée par RTE) et de
+                           l'heure : <strong>heures creuses de 22 h à 6 h</strong>. La couleur du lendemain est
+                           annoncée en fin de matinée.</p>
+                        <p>Une journée Tempo va de <strong>6 h à 6 h</strong> : entre minuit et 6 h, c'est encore la
+                           couleur de la veille qui s'applique. <a href="borne-maison">Borne maison</a> en tient compte,
+                           à l'heure de Paris, et affiche le prix du kWh en ce moment, la grille, les jours restants
+                           et le calendrier de la saison.</p>
+                        <p>Pas à l'option Tempo ? Choisis « Autre contrat » : la partie Tempo disparaît.</p>
+                    </div>
+                    <div class="step-visual">
+                        <div class="vchips">
+                            <span class="tag tag-neutral vchip"><span class="tempo-swatch" data-color="bleu"></span>300 jours bleus</span>
+                            <span class="tag tag-neutral vchip"><span class="tempo-swatch" data-color="blanc"></span>43 jours blancs</span>
+                            <span class="tag tag-neutral vchip"><span class="tempo-swatch" data-color="rouge"></span>22 jours rouges</span>
+                        </div>
+                    </div>
+                </div>
+            </li>
+
+            <li class="step reveal">
+                <div class="step-head"><span class="step-num">09</span><h2>Combien coûte ta recharge</h2></div>
+                <div class="step-body">
+                    <div class="step-text">
+                        <p>Choisis ta voiture, sa charge de départ et d'arrivée, et ta borne. L'énergie, c'est la
+                           <strong>capacité utile</strong> de la batterie multipliée par l'écart de charge ; au
+                           compteur, il faut y ajouter les pertes (environ 15 % sur une prise, 10 % sur une wallbox).
+                           La durée dépend de la borne, plafonnée par le chargeur de la voiture.</p>
+                        <p>Le coût se calcule <strong>heure par heure</strong> depuis le départ : une recharge qui
+                           passe 22 h, ou déborde sur la journée suivante, est payée au bon prix à chaque heure. Hors
+                           Tempo, au tarif Base, Heures creuses (avec tes plages) ou à ton propre prix.</p>
+                    </div>
+                    <div class="step-visual">
+                        <div class="dmodes" aria-hidden="true">
+                            <div class="dmode"><b>Maintenant</b> au prix de l'heure en cours</div>
+                            <div class="dmode"><b>Ce soir à 22 h</b> en heures creuses</div>
+                        </div>
+                    </div>
+                </div>
+            </li>
+        </ol>
+
         <section class="outro card reveal">
             <h2>Et c'est tout — <em>côté navigateur.</em></h2>
             <p>Pas de serveur à nous, pas de dépendance lourde, pas de compte à créer. Juste du HTML, du CSS et
                du JavaScript, servis tels quels : tes recherches ne quittent ton navigateur que pour interroger
                les services publics de données.</p>
-            <a class="btn btn-primary cta-final" href="./">Trouver mon carburant</a>
+            <div class="outro-actions">
+                <a class="btn btn-primary cta-final" href="./">Trouver mon carburant</a>
+                <a class="btn btn-secondary cta-final" href="electrique">Trouver une borne</a>
+            </div>
         </section>
         </main>
     </div>

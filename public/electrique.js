@@ -18,6 +18,9 @@ const $resultsTop = document.getElementById('resultsTop');
 const $resultsTitle = document.getElementById('resultsTitle');
 const $resultsCount = document.getElementById('resultsCount');
 const $stationList = document.getElementById('stationList');
+const $stationMap = document.getElementById('stationMap');
+const $viewList = document.getElementById('viewList');
+const $viewMap = document.getElementById('viewMap');
 const $triRadios = document.querySelectorAll('input[name="tri"]');
 
 SERVICE_NAMES.bornes = 'le service des bornes de recharge';
@@ -205,14 +208,21 @@ function parseTarifMemo(text) {
   return tarifMemo.get(text);
 }
 
+// Palier de puissance d'un lieu : ses points de charge, ses prises, ses prix
+// lus et les textes de prix déclarés tels quels (montrés dans la fiche).
 function addLevel(levels, kw, row) {
   const key = kw == null ? '?' : String(kw);
   let lvl = levels.get(key);
-  if (!lvl) { lvl = { kw, pdc: 0, prises: new Set(), tarifs: [] }; levels.set(key, lvl); }
+  if (!lvl) { lvl = { kw, pdc: 0, prises: new Set(), tarifs: [], raw: new Set() }; levels.set(key, lvl); }
   lvl.pdc += row.pdc;
   row.prises.forEach(p => lvl.prises.add(p));
   if (row.tarif) lvl.tarifs.push(row.tarif);
+  if (row.raw) lvl.raw.add(row.raw);
+  return lvl;
 }
+
+// Ordre d'affichage : la prise de recharge rapide d'abord.
+const PRISE_ORDER = ['ccs', 'type2', 'chademo', 'ef'];
 
 function rowPrises(r) {
   const out = [];
@@ -251,7 +261,8 @@ function buildStations(rows, lat0, lon0, radiusKm, kwMin) {
     addLevel(rec.levels, kw, {
       pdc: r.pdc || r.lignes || 1,
       prises: rowPrises(r),
-      tarif: parseTarifMemo(r.tarification)
+      tarif: parseTarifMemo(r.tarification),
+      raw: fixText(r.tarification)
     });
   }
 
@@ -280,8 +291,9 @@ function buildStations(rows, lat0, lon0, radiusKm, kwMin) {
     }
     if (site.maj && rec.maj && Date.parse(site.maj) - Date.parse(rec.maj) > supersededMs) continue;
     for (const lvl of rec.levels.values()) {
-      addLevel(site.levels, lvl.kw, { pdc: lvl.pdc, prises: [...lvl.prises], tarif: null });
-      site.levels.get(lvl.kw == null ? '?' : String(lvl.kw)).tarifs.push(...lvl.tarifs);
+      const target = addLevel(site.levels, lvl.kw, { pdc: lvl.pdc, prises: [...lvl.prises] });
+      target.tarifs.push(...lvl.tarifs);
+      lvl.raw.forEach(t => target.raw.add(t));
     }
     site.gratuit = site.gratuit || rec.gratuit;
     site.cb = site.cb || rec.cb;
@@ -293,7 +305,7 @@ function buildStations(rows, lat0, lon0, radiusKm, kwMin) {
     const distance = haversine(lat0, lon0, s.lat, s.lon);
     if (distance > radiusKm + 0.05) continue;
     const levels = [...s.levels.values()].sort((a, b) => (b.kw || 0) - (a.kw || 0));
-    const prises = ['ccs', 'type2', 'chademo', 'ef'].filter(p => levels.some(l => l.prises.has(p)));
+    const prises = PRISE_ORDER.filter(p => levels.some(l => l.prises.has(p)));
     const title = networkName(s.operateur, s.enseigne);
     const adresse = smartCase(fixText(s.adresse).replace(/[\s,]+france$/i, ''));
     out.push({
@@ -311,6 +323,7 @@ function buildStations(rows, lat0, lon0, radiusKm, kwMin) {
       prises,
       price: stationPrice(s, levels),
       reserved: /r[ée]serv/i.test(fixText(s.acces)),
+      acces: fixText(s.acces),
       horaires: fixText(s.horaires),
       cb: s.cb,
       maj: s.maj
@@ -489,6 +502,8 @@ function buildTopBlock(s, tri) {
       </div>
       <div class="winner-actions">
         <a class="btn btn-primary" href="${esc(directionsUrl(s.lat, s.lon, s.title))}" target="_blank" rel="noopener">${icon('navigation')}Itinéraire</a>
+        <button type="button" class="btn btn-secondary" data-show-map>Voir sur la carte</button>
+        <button type="button" class="btn btn-secondary" data-station-idx="0">Détails</button>
       </div>
     </div>
   `;
@@ -503,7 +518,12 @@ function buildRow(s, i) {
   const wideSub = [s.nomStation, s.adresse].filter(Boolean).join(' · ');
   const phoneSub = [distText(s.distance), s.ville].filter(Boolean).join(' · ');
   const tr = document.createElement('tr');
-  tr.className = 'ev-row';
+  tr.className = 'station-row ev-row';
+  tr.dataset.stationIdx = String(i);
+  tr.setAttribute('tabindex', '0');
+  tr.setAttribute('role', 'button');
+  tr.setAttribute('aria-label', `Voir les détails : ${s.title}, à ${distText(s.distance)}, ` +
+    `${s.kwMax != null ? `${fmtNum(s.kwMax)} kilowatts au maximum` : 'puissance inconnue'}, ${pv.aria}`);
   tr.innerHTML = `
     <td class="col-rank">${String(i + 1).padStart(2, '0')}</td>
     <td class="col-station">
@@ -515,7 +535,7 @@ function buildRow(s, i) {
     </td>
     <td class="col-dist">${esc(distText(s.distance))}</td>
     <td class="col-price">${kwTag(s.kwMax)}</td>
-    <td class="col-extra" aria-label="${esc(pv.aria)}">${priceHtml(s.price)}</td>
+    <td class="col-extra">${priceHtml(s.price)}</td>
   `;
   return tr;
 }
@@ -545,14 +565,17 @@ function placeName(label) {
 
 const STATIONS_VISIBLE = 10;
 let rowsExpanded = false;
-let current = null; // { stations, label, radiusKm, prise, kwMin, truncated }
+let current = null; // { stations, sorted, label, radiusKm, prise, kwMin, truncated, lat, lon }
+let currentView = 'list';
 
 function renderResults() {
   if (!current) return;
   const { stations, prise, kwMin, radiusKm } = current;
   const tri = getTri();
   const sorted = sortStations(stations, tri);
+  current.sorted = sorted; // rangs de la liste, de la carte et de la fiche
   const total = sorted.length;
+  if (currentView === 'map') renderMap();
 
   $results.classList.remove('is-loading');
   $resultsTop.innerHTML = '';
@@ -630,6 +653,283 @@ function buildEmptyNotice() {
   return node;
 }
 
+// ===== Carte =====
+// Fond Plan IGN et regroupements de core.js. Chaque épingle porte la
+// puissance maximale du lieu, en ton de sa classe (neutre, encre, accent
+// cerclé) ; la première du tri est en accent plein, avec son rang, comme la
+// moins chère sur la page carburant. Le cadrage suit les dix premiers lieux
+// de la liste et le point de recherche : sur tout le rayon, on ne verrait que
+// des regroupements lointains.
+let map = null;
+let markersLayer = null;
+let topLayer = null;
+let userMarker = null;
+const MAP_FIT_COUNT = 10;
+
+function ensureMap() {
+  if (map || typeof L === 'undefined') return map;
+  map = createBaseMap($stationMap);
+  if (!map) return null;
+  markersLayer = createClusterLayer().addTo(map);
+  topLayer = L.layerGroup().addTo(map);
+  // Bouton « Détails » des bulles : Leaflet bloque la propagation des clics
+  // hors de la bulle, d'où un écouteur posé à chaque ouverture.
+  map.on('popupopen', (e) => {
+    const btn = e.popup.getElement() && e.popup.getElement().querySelector('[data-station-idx]');
+    if (!btn) return;
+    btn.addEventListener('click', () => openSheetByIndex(parseInt(btn.dataset.stationIdx, 10), btn));
+  });
+  return map;
+}
+
+function renderMap() {
+  if (!current || !current.sorted) return;
+  const m = ensureMap();
+  if (!m) return;
+  // La carte a pu changer de taille pendant qu'elle était masquée.
+  m.invalidateSize();
+  markersLayer.clearLayers();
+  topLayer.clearLayers();
+  if (userMarker) { m.removeLayer(userMarker); userMarker = null; }
+
+  const { lat, lon, sorted } = current;
+  userMarker = L.marker([lat, lon], {
+    icon: L.divIcon({ className: 'map-me', html: '<span></span>', iconSize: [16, 16] }),
+    title: 'Point de recherche',
+    keyboard: false
+  }).addTo(m).bindPopup('Point de recherche');
+
+  const bounds = L.latLngBounds([[lat, lon]]);
+  sorted.forEach((s, i) => {
+    const first = i === 0;
+    const kw = s.kwMax != null ? `${fmtNum(s.kwMax)} kW` : '?';
+    const label = first ? `01 · ${kw}` : kw;
+    const marker = L.marker([s.lat, s.lon], {
+      icon: L.divIcon({
+        className: 'map-pin',
+        html: `<div class="pin ${first ? 'pin-best' : `pin-ev-${kwClass(s.kwMax)}`}"><span class="pin-label">${esc(label)}</span></div>`,
+        iconSize: null,
+        popupAnchor: [0, first ? -44 : -36]
+      }),
+      title: `${s.title}, ${kw}, à ${distText(s.distance)}`,
+      zIndexOffset: first ? 1000 : 0
+    });
+    const pv = priceView(s.price);
+    marker.bindPopup(`
+      <div class="pop">
+        <div class="pop-head">${networkBadge(s.title)}<strong class="pop-name">${esc(s.title)}</strong></div>
+        ${s.adresse ? `<div class="pop-addr">${esc(s.adresse)}</div>` : ''}
+        <div class="pop-facts"><span class="pop-price">${esc(kw)}</span><span>${esc(distText(s.distance))}</span>` +
+          `<span>${esc(pv.value)}${pv.unit ? ` ${esc(pv.unit)}` : ''}</span></div>
+        ${s.reserved ? '<div class="pop-stale">Accès réservé</div>' : ''}
+        <button type="button" class="btn btn-secondary btn-sm" data-station-idx="${i}">Détails</button>
+      </div>`, { minWidth: 220 });
+    (first ? topLayer : markersLayer).addLayer(marker);
+    if (i < MAP_FIT_COUNT) bounds.extend([s.lat, s.lon]);
+  });
+
+  if (sorted.length) m.fitBounds(bounds, { padding: [30, 30], maxZoom: 16 });
+  else m.setView([lat, lon], 13);
+  setTimeout(() => m.invalidateSize(), 80);
+}
+
+function setView(view) {
+  currentView = view;
+  $stationList.classList.toggle('hidden', view !== 'list');
+  $stationMap.classList.toggle('hidden', view !== 'map');
+  [[$viewList, 'list'], [$viewMap, 'map']].forEach(([btn, name]) => {
+    btn.classList.toggle('active', view === name);
+    btn.setAttribute('aria-selected', String(view === name));
+  });
+  if (view === 'map') renderMap();
+}
+// Choix d'un onglet : la page descend jusqu'au panneau, sinon il s'ouvre
+// sous le bloc en tête, souvent hors de l'écran.
+function showView(view) {
+  setView(view);
+  (view === 'map' ? $stationMap : $stationList).scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+$viewList.addEventListener('click', () => showView('list'));
+$viewMap.addEventListener('click', () => showView('map'));
+
+// ===== Fiche détail d'une borne =====
+// Même panneau que la page carburant (centré sur ordinateur, feuille montante
+// sur téléphone). Tout ce que la base dit du lieu, et d'où vient son prix.
+const $stationSheet = document.getElementById('stationSheet');
+const $sheetContent = $stationSheet.querySelector('.sheet-content');
+const $sheetPanel = $stationSheet.querySelector('.sheet-panel');
+let lastSheetTrigger = null;
+
+const DATE_FMT = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+const OLD_DECLARATION_DAYS = 365;
+
+// Horaires au format OpenStreetMap (« Mo-Fr 09:00-19:00,Sat 09:00-18:00 »),
+// remis en français ; « 24/7 » et équivalents en clair.
+const DAYS = { mo: 'lun.', tu: 'mar.', we: 'mer.', th: 'jeu.', fr: 'ven.', sa: 'sam.', sat: 'sam.', su: 'dim.', sun: 'dim.' };
+function horairesText(h) {
+  if (!h) return null;
+  if (/^(24\/7|mo-su 00:00-(00:00|24:00))$/i.test(h.trim())) return '24 h/24, 7 j/7';
+  return h.replace(/\b(Mo|Tu|We|Th|Fr|Sat?|Sun?)\b/gi, d => DAYS[d.toLowerCase()] || d)
+    .replace(/(\.)-(\w)/g, '$1–$2')
+    .replace(/,\s*/g, ' · ');
+}
+
+// Phrase qui explique d'où vient le prix affiché.
+function priceExplanation(p) {
+  if (!p) return 'Cette borne ne publie pas son prix et son réseau n’a pas de tarif public de référence : vérifie-le sur place ou dans l’application de l’opérateur.';
+  if (p.kind === 'free') return 'Déclarée gratuite par son exploitant.';
+  if (p.kind === 'time') return 'Prix à la minute : le coût au kWh dépend de la puissance acceptée par ta voiture.';
+  if (p.kind === 'estimated') {
+    return `Tarif public sans abonnement du réseau ${p.network}, relevé en ${EvTarifs.TARIFS_DATE}. ` +
+      'La borne ne publie pas son prix : vérifie-le sur place ou dans l’application.';
+  }
+  return p.extras
+    ? 'Prix publié par la borne, avec des frais en plus (à la minute, à la session ou au démarrage).'
+    : 'Prix publié par la borne dans la base nationale.';
+}
+
+// Textes de prix déclarés, tels quels : un lien vers une grille tarifaire,
+// ou une formule que le site n'a pas su lire. Les exports JSON d'opérateur,
+// illisibles, sont omis.
+function declaredTariffsHtml(s) {
+  const texts = [...new Set(s.levels.flatMap(l => [...l.raw]))].filter(t => t && t[0] !== '{').slice(0, 3);
+  if (!texts.length) return '';
+  const items = texts.map(t => {
+    if (/^https?:\/\/\S+$/i.test(t)) {
+      let host = t;
+      try { host = new URL(t).hostname.replace(/^www\./, ''); } catch {}
+      return `<li><a href="${esc(t)}" target="_blank" rel="noopener nofollow">Grille tarifaire · ${esc(host)}</a></li>`;
+    }
+    return `<li>${esc(t.length > 220 ? `${t.slice(0, 217)}…` : t)}</li>`;
+  }).join('');
+  return `<section class="sheet-section"><h3>Tarif déclaré par la borne</h3><ul class="ev-declared">${items}</ul></section>`;
+}
+
+function buildSheetContent(s) {
+  const pv = priceView(s.price);
+  const d = distParts(s.distance);
+  const cls = kwClass(s.kwMax);
+  const sub = [s.nomStation, s.adresse].filter(Boolean);
+
+  const levels = s.levels.map(l => {
+    const kwh = l.tarifs.filter(t => t.kind === 'kwh');
+    const price = kwh.length
+      ? EvTarifs.formatKwh(Math.min(...kwh.map(t => t.min)), Math.max(...kwh.map(t => t.max)))
+      : '';
+    return `<li>${kwTag(l.kw)}<span class="ev-level-pdc">× ${l.pdc}</span>` +
+      `<span class="ev-level-prises">${esc(prisesText(PRISE_ORDER.filter(p => l.prises.has(p))) || 'Prise non précisée')}</span>` +
+      `${price ? `<span class="ev-level-price">${esc(price)}</span>` : ''}</li>`;
+  }).join('');
+
+  const majDate = s.maj ? new Date(s.maj) : null;
+  const majOk = majDate && !isNaN(majDate);
+  const old = majOk && (Date.now() - majDate) / 86400000 > OLD_DECLARATION_DAYS;
+  const facts = [
+    ['Accès', s.acces || null],
+    ['Horaires', horairesText(s.horaires)],
+    ['Carte bancaire', s.cb ? 'Acceptée sur place' : 'Non déclarée (badge ou application)'],
+    ['Opérateur', s.operateur && s.operateur.toLowerCase() !== s.title.toLowerCase() ? s.operateur : null],
+    ['Mise à jour', majOk ? `Déclarée le ${DATE_FMT.format(majDate)}` : null]
+  ].filter(([, v]) => v);
+
+  return `
+    <header class="sheet-header">
+      <div class="sheet-title-row">${networkBadge(s.title)}<h2 id="sheetTitle">${esc(s.title)}</h2></div>
+      ${sub.length ? `<div class="sheet-addr">${esc(sub.join(' · '))}</div>` : ''}
+    </header>
+    <div class="sheet-key">
+      <div class="sheet-key-price">
+        <span class="sheet-key-fuel">${esc(KW_CLASS_LABELS[cls])}</span>
+        <span class="sheet-key-value">${s.kwMax != null ? esc(fmtNum(s.kwMax)) : '?'}<span class="sheet-key-unit">kW max</span></span>
+        <span class="ev-sheet-pdc">${s.pdc} point${s.pdc > 1 ? 's' : ''} de charge</span>
+      </div>
+      <div class="sheet-key-dist">
+        <span class="sheet-key-num">${esc(d.value)} ${esc(d.unit)}</span>
+        <span>à vol d’oiseau</span>
+      </div>
+    </div>
+    ${s.reserved ? `<div class="sheet-warn">${icon('lock')}<p>Accès réservé : borne de parking, d’hôtel ou de commerce, souvent limitée à ses clients ou résidents.</p></div>` : ''}
+    ${old ? `<div class="sheet-note">${icon('info')}<p>Déclaration ancienne : la borne a peut-être changé depuis. À vérifier sur place.</p></div>` : ''}
+    <div class="sheet-actions">
+      <a class="btn btn-primary" href="${googleMapsUrl(s.lat, s.lon)}" target="_blank" rel="noopener">${icon('navigation')}Google Maps</a>
+      <a class="btn btn-secondary" href="${wazeUrl(s.lat, s.lon)}" target="_blank" rel="noopener">Waze</a>
+      ${s.adresse ? `<button type="button" class="btn btn-secondary sheet-copy" data-copy="${esc(s.adresse)}">Copier l'adresse</button>` : ''}
+    </div>
+    <section class="sheet-section">
+      <h3>Prix</h3>
+      <div class="ev-sheet-price">
+        <span class="ev-price ${pv.cls}"><span class="ev-price-value">${esc(s.price ? pv.value : 'Non communiqué')}</span>${s.price && pv.unit ? `<span class="ev-price-unit">${esc(pv.unit)}</span>` : ''}</span>
+        <p>${esc(priceExplanation(s.price))}</p>
+      </div>
+    </section>
+    ${declaredTariffsHtml(s)}
+    <section class="sheet-section">
+      <h3>Points de charge</h3>
+      <ul class="sheet-others ev-levels">${levels}</ul>
+    </section>
+    ${facts.length ? `<section class="sheet-section"><h3>Informations</h3><dl class="ev-facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></section>` : ''}
+  `;
+}
+
+function openStationSheet(s, triggerEl) {
+  $sheetContent.innerHTML = buildSheetContent(s);
+  $stationSheet.classList.remove('hidden');
+  $stationSheet.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('sheet-open');
+  lastSheetTrigger = triggerEl || null;
+  setTimeout(() => $sheetPanel.focus(), 30);
+  const copyBtn = $sheetContent.querySelector('.sheet-copy');
+  if (copyBtn) {
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(copyBtn.dataset.copy || '');
+        const prev = copyBtn.textContent;
+        copyBtn.textContent = '✓ Copié';
+        setTimeout(() => { copyBtn.textContent = prev; }, 1500);
+      } catch {
+        copyBtn.textContent = 'Copie impossible';
+      }
+    });
+  }
+}
+function openSheetByIndex(idx, triggerEl) {
+  const s = current && current.sorted && current.sorted[idx];
+  if (s) openStationSheet(s, triggerEl);
+}
+function closeStationSheet() {
+  $stationSheet.classList.add('hidden');
+  $stationSheet.setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('sheet-open');
+  if (lastSheetTrigger && typeof lastSheetTrigger.focus === 'function') lastSheetTrigger.focus();
+  lastSheetTrigger = null;
+}
+$stationSheet.addEventListener('click', (e) => {
+  if (e.target.closest('[data-close="1"]')) closeStationSheet();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !$stationSheet.classList.contains('hidden')) closeStationSheet();
+});
+
+// Points d'entrée de la fiche : une ligne du tableau ou le bouton « Détails »
+// du bloc en tête (data-station-idx). « Voir sur la carte » ouvre l'onglet.
+function openFromEvent(e) {
+  const trigger = e.target.closest('[data-station-idx]');
+  if (!trigger) return;
+  if (e.target.closest('a') && e.target.closest('a') !== trigger) return;
+  const idx = parseInt(trigger.dataset.stationIdx, 10);
+  if (!isNaN(idx)) openSheetByIndex(idx, trigger);
+}
+$results.addEventListener('click', (e) => {
+  if (e.target.closest('[data-show-map]')) { showView('map'); return; }
+  openFromEvent(e);
+});
+$results.addEventListener('keydown', (e) => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('.station-row')) {
+    e.preventDefault();
+    openFromEvent(e);
+  }
+});
+
 // ===== Recherche =====
 let currentSearchToken = 0;
 let searchBusy = false;
@@ -657,7 +957,7 @@ async function runSearch(lat, lon, label) {
     if (token !== currentSearchToken) return;
     const stations = buildStations(rows, lat, lon, radiusKm, filters.kwMin);
     hideStatus();
-    current = { stations, label, radiusKm, ...filters, truncated };
+    current = { stations, label, radiusKm, ...filters, truncated, lat, lon };
     renderResults();
     $results.scrollIntoView({ behavior: 'smooth', block: 'start' });
     saveLastSearch($address.value.trim() || label, radiusKm, filters);

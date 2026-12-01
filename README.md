@@ -379,7 +379,7 @@ régénérer qu'elle). Le script vérifie les dimensions de chaque image produit
 | Fichier | Rôle |
 |--|--|
 | `index.html` · `app.js` · `style.css` | L'outil : appels API, rendu, cache, historique |
-| `electrique.html` · `.css` · `.js` | Bornes de recharge publiques autour d'un lieu (base IRVE via ODRE) : tri au plus proche ou au plus rapide, filtres de prise et de puissance |
+| `electrique.html` · `.css` · `.js` | Bornes de recharge publiques autour d'un lieu (base IRVE via ODRE) : tri au plus proche ou au plus rapide, filtres de prise et de puissance, liste, carte et fiche détail |
 | `ev-tarifs.js` | Lecture des prix publiés par les bornes et tarifs de référence des grands réseaux (datés) — **seul fichier à retoucher quand un réseau change ses prix** |
 | `borne-maison.html` | Couleur Tempo et coût de la recharge à la maison (en construction) |
 | `core.js` | Socle commun des pages outils, chargé avant le script de la page : échappement, barre d'état, erreurs lisibles, cache, géocodage, champ adresse (autocomplétion, recherches récentes, géolocalisation), fond de carte, bandeau hors ligne, service worker |

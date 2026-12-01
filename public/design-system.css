@@ -378,6 +378,63 @@ textarea.input { min-height: 90px; padding: 12px 14px; resize: vertical; }
 .table td { padding: 14px 16px; border-bottom: 1px solid var(--o-line-soft); }
 .table tbody tr:hover { background: var(--o-hover); }
 
+/* — Double curseur (« de 20 % à 80 % ») —
+   Deux input[type=range] superposés sur une piste commune ; seuls leurs
+   boutons captent le pointeur. Le script pose --from et --to (en %) pour
+   remplir l'intervalle. La piste est rentrée d'un demi-bouton de chaque côté,
+   pour que le remplissage tombe pile sous le centre des boutons. */
+.range-dual { --from: 20%; --to: 80%; --thumb: 22px; position: relative; height: 36px; }
+.range-dual-track {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--thumb) / 2);
+  right: calc(var(--thumb) / 2);
+  height: 6px;
+  margin-top: -3px;
+  border-radius: var(--o-radius-pill);
+  background: var(--o-chip);
+  box-shadow: inset 0 0 0 1px var(--o-line-soft);
+}
+.range-dual-fill { position: absolute; top: 0; bottom: 0; left: var(--from); right: calc(100% - var(--to)); border-radius: inherit; background: var(--o-accent); }
+.range-dual input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: none;
+  pointer-events: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.range-dual input::-webkit-slider-runnable-track { height: 100%; background: none; border: 0; }
+.range-dual input::-moz-range-track { background: none; border: 0; }
+.range-dual input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: var(--thumb);
+  height: var(--thumb);
+  margin-top: calc((36px - var(--thumb)) / 2);
+  border: 2px solid var(--o-accent);
+  border-radius: 50%;
+  background: var(--o-surface);
+  box-shadow: var(--o-sh-thumb);
+  pointer-events: auto;
+  cursor: grab;
+}
+.range-dual input::-moz-range-thumb {
+  width: calc(var(--thumb) - 4px);
+  height: calc(var(--thumb) - 4px);
+  border: 2px solid var(--o-accent);
+  border-radius: 50%;
+  background: var(--o-surface);
+  box-shadow: var(--o-sh-thumb);
+  pointer-events: auto;
+  cursor: grab;
+}
+.range-dual input:focus-visible { outline: none; }
+.range-dual input:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px var(--o-accent-soft2); }
+.range-dual input:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px var(--o-accent-soft2); }
+
 /* — Pastille de couleur Tempo — (data-color="bleu" | "blanc" | "rouge") ;
    couleur inconnue ou à venir : fond neutre. */
 .tempo-swatch {

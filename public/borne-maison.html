@@ -31,6 +31,8 @@
   <link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="fonts/archivo.css" />
   <link rel="stylesheet" href="design-system.css" />
+  <!-- Champs du simulateur : composants de l'outil carburant (style.css). -->
+  <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="borne-maison.css" />
   <link rel="preconnect" href="https://www.api-couleur-tempo.fr" />
 </head>
@@ -76,9 +78,27 @@
       </div>
     </section>
 
+    <!-- Contrat : à l'option Tempo, toute la page ; à un autre contrat, les
+         sections Tempo (.tempo-only) disparaissent et le simulateur calcule au
+         tarif choisi (.autre-only). Choix retenu d'une visite à l'autre. -->
+    <section class="contract-bar" aria-label="Ton contrat d'électricité">
+      <span id="contractLabel" class="tempo-kicker">Ton contrat d'électricité</span>
+      <div class="seg contract-seg" role="radiogroup" aria-labelledby="contractLabel">
+        <label class="seg-opt">
+          <input type="radio" name="contrat" value="tempo" checked />
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>Option Tempo
+        </label>
+        <label class="seg-opt">
+          <input type="radio" name="contrat" value="autre" />
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg>Autre contrat
+        </label>
+      </div>
+      <p class="contract-hint" id="contractHint">Pas à l'option Tempo ? Choisis « Autre contrat » : la recharge sera calculée à ton tarif.</p>
+    </section>
+
     <!-- Option Tempo d'EDF : contenu posé par borne-maison.js (tempo.js pour
          les données et les règles horaires). -->
-    <section class="tempo-days" aria-label="Couleur Tempo de la journée en cours et de la suivante">
+    <section class="tempo-days tempo-only" aria-label="Couleur Tempo de la journée en cours et de la suivante">
       <article class="card tempo-day" id="dayNow" data-color="inconnu" aria-live="polite">
         <div class="sk sk-name"></div><div class="sk sk-price"></div>
       </article>
@@ -87,12 +107,106 @@
       </article>
     </section>
 
-    <section class="card tempo-advice" id="advice" data-level="neutre" aria-live="polite" aria-labelledby="adviceTitle">
+    <section class="card tempo-advice tempo-only" id="advice" data-level="neutre" aria-live="polite" aria-labelledby="adviceTitle">
       <span class="tempo-kicker">Faut-il consommer maintenant ?</span>
       <h2 class="tempo-advice-title" id="adviceTitle">Chargement de la couleur du jour…</h2>
     </section>
 
-    <div class="tempo-cols">
+    <!-- Simulateur de recharge : formulaire à gauche, résultats à droite
+         (recharge.js pour les calculs, data/ev/vehicules.json pour les
+         voitures). -->
+    <section class="card sim" id="simulator" aria-labelledby="simTitle">
+      <h2 class="tempo-h" id="simTitle">Combien coûte ta recharge ?</h2>
+      <p class="tempo-foot sim-intro">Ta voiture, sa charge de départ et d'arrivée, ta borne : le coût et la durée de la recharge.</p>
+      <div class="sim-layout">
+        <div class="sim-form">
+          <div class="sim-row">
+            <div class="field">
+              <label for="simBrand">Marque</label>
+              <div class="field-box">
+                <select id="simBrand"></select>
+                <svg class="field-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </div>
+            </div>
+            <div class="field" id="simModelField">
+              <label for="simModel">Modèle et batterie</label>
+              <div class="field-box">
+                <select id="simModel"></select>
+                <svg class="field-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </div>
+            </div>
+          </div>
+          <div class="sim-row" id="simCustom" hidden>
+            <div class="field">
+              <label for="simBattery">Batterie utile</label>
+              <div class="field-box">
+                <input id="simBattery" type="number" min="5" max="150" step="0.1" inputmode="decimal" />
+                <span class="field-unit" aria-hidden="true">kWh</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="simAc">Charge maximale de la voiture</label>
+              <div class="field-box">
+                <input id="simAc" type="number" min="1" max="22" step="0.1" inputmode="decimal" />
+                <span class="field-unit" aria-hidden="true">kW</span>
+              </div>
+            </div>
+          </div>
+          <div class="field sim-levels">
+            <span class="sim-label" aria-hidden="true">Charge : de <strong id="simFromOut">20 %</strong> à <strong id="simToOut">80 %</strong></span>
+            <div class="range-dual" id="simRange">
+              <div class="range-dual-track"><span class="range-dual-fill"></span></div>
+              <input type="range" id="simFrom" min="0" max="100" step="5" value="20" aria-label="Charge au départ, en pourcentage" />
+              <input type="range" id="simTo" min="0" max="100" step="5" value="80" aria-label="Charge visée, en pourcentage" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="simPower">Ta borne</label>
+            <div class="field-box">
+              <select id="simPower"></select>
+              <svg class="field-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </div>
+          </div>
+          <fieldset class="sim-tariff autre-only">
+            <legend class="sim-label">Ton tarif</legend>
+            <div class="field-box">
+              <select id="simTariffKind" aria-label="Ton tarif">
+                <option value="base">Base, tarif réglementé</option>
+                <option value="hphc">Heures pleines / creuses, tarif réglementé</option>
+                <option value="perso">Mon prix au kWh</option>
+              </select>
+              <svg class="field-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </div>
+            <div class="sim-hc" id="simHc" hidden>
+              <span class="sim-label" id="simHcLabel">Tes heures creuses</span>
+              <div class="sim-hc-row" role="group" aria-labelledby="simHcLabel">
+                <span>de</span>
+                <div class="field-box"><select id="simHc1a" aria-label="Début de la plage d'heures creuses"></select></div>
+                <span>à</span>
+                <div class="field-box"><select id="simHc1b" aria-label="Fin de la plage d'heures creuses"></select></div>
+              </div>
+              <div class="sim-hc-row" role="group" aria-label="Seconde plage d'heures creuses, facultative">
+                <span>et</span>
+                <div class="field-box"><select id="simHc2a" aria-label="Début de la seconde plage (facultative)"></select></div>
+                <span>à</span>
+                <div class="field-box"><select id="simHc2b" aria-label="Fin de la seconde plage"></select></div>
+              </div>
+              <p class="tempo-foot">Elles figurent sur ta facture et dans ton espace client Enedis ; depuis la réforme des heures creuses, elles varient d'un compteur à l'autre.</p>
+            </div>
+            <div class="field" id="simPerso" hidden>
+              <label for="simPrice">Prix du kWh, TTC</label>
+              <div class="field-box">
+                <input id="simPrice" type="number" min="0.05" max="1.5" step="0.0001" inputmode="decimal" />
+                <span class="field-unit" aria-hidden="true">€/kWh</span>
+              </div>
+            </div>
+          </fieldset>
+        </div>
+        <div class="sim-results" id="simResults" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <div class="tempo-cols tempo-only">
       <section class="card" aria-labelledby="gridTitle">
         <h2 class="tempo-h" id="gridTitle">Grille tarifaire Tempo</h2>
         <div class="tempo-grid-wrap">
@@ -117,7 +231,7 @@
       </section>
     </div>
 
-    <section class="card tempo-cal-card" aria-labelledby="calTitle">
+    <section class="card tempo-cal-card tempo-only" aria-labelledby="calTitle">
       <h2 class="tempo-h" id="calTitle">Calendrier de la saison</h2>
       <div class="tempo-cal-scroll">
         <div class="tempo-cal-months" id="calMonths" aria-hidden="true"></div>
@@ -134,7 +248,7 @@
       </div>
     </section>
 
-    <p class="tempo-status" id="tempoStatus" aria-live="polite"></p>
+    <p class="tempo-status tempo-only" id="tempoStatus" aria-live="polite"></p>
     </main>
   </div>
 
@@ -179,6 +293,7 @@
   <script src="site.js" defer></script>
   <script src="core.js" defer></script>
   <script src="tempo.js" defer></script>
+  <script src="recharge.js" defer></script>
   <script src="borne-maison.js" defer></script>
 </body>
 </html>

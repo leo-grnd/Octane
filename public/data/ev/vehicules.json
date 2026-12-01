@@ -1,0 +1,115 @@
+{
+  "_lisez-moi": "Voitures électriques du simulateur de recharge (Borne maison). batterie = capacité UTILE en kWh (l'énergie réellement disponible, pas la capacité brute du constructeur) ; ac = puissance maximale de charge en courant alternatif, en kW (celle qui compte à la maison : la voiture ne charge jamais plus vite, quelle que soit la borne). Valeurs des fiches constructeur et d'EV Database, arrondies, sans les options de chargeur embarqué plus puissant. Une version manquante se simule avec « Autre voiture ».",
+  "vehicules": [
+    { "id": "bmw-i3-42", "marque": "BMW", "modele": "i3", "version": "42 kWh (120 Ah, 2019-2022)", "batterie": 37.9, "ac": 11 },
+    { "id": "bmw-ix1-65", "marque": "BMW", "modele": "iX1", "version": "65 kWh", "batterie": 64.7, "ac": 11 },
+    { "id": "bmw-i4-84", "marque": "BMW", "modele": "i4", "version": "84 kWh (eDrive40)", "batterie": 80.7, "ac": 11 },
+
+    { "id": "byd-dolphin-45", "marque": "BYD", "modele": "Dolphin", "version": "45 kWh", "batterie": 44.9, "ac": 7 },
+    { "id": "byd-dolphin-60", "marque": "BYD", "modele": "Dolphin", "version": "60 kWh", "batterie": 60.4, "ac": 11 },
+    { "id": "byd-atto3-60", "marque": "BYD", "modele": "Atto 3", "version": "60 kWh", "batterie": 60.5, "ac": 7 },
+    { "id": "byd-seal-82", "marque": "BYD", "modele": "Seal", "version": "82 kWh", "batterie": 82.5, "ac": 11 },
+
+    { "id": "citroen-ami", "marque": "Citroën", "modele": "Ami", "version": "5,5 kWh", "batterie": 5.5, "ac": 1.8 },
+    { "id": "citroen-ec3-44", "marque": "Citroën", "modele": "ë-C3", "version": "44 kWh (2024-)", "batterie": 44, "ac": 7.4 },
+    { "id": "citroen-ec4-50", "marque": "Citroën", "modele": "ë-C4", "version": "50 kWh (2020-2023)", "batterie": 46.3, "ac": 7.4 },
+    { "id": "citroen-ec4-54", "marque": "Citroën", "modele": "ë-C4", "version": "54 kWh (2023-)", "batterie": 51, "ac": 7.4 },
+
+    { "id": "cupra-born-58", "marque": "Cupra", "modele": "Born", "version": "58 kWh", "batterie": 58, "ac": 11 },
+    { "id": "cupra-born-77", "marque": "Cupra", "modele": "Born", "version": "77 kWh", "batterie": 77, "ac": 11 },
+
+    { "id": "dacia-spring-1", "marque": "Dacia", "modele": "Spring", "version": "27 kWh (2021-2023)", "batterie": 25, "ac": 6.6 },
+    { "id": "dacia-spring-2", "marque": "Dacia", "modele": "Spring", "version": "27 kWh (2024-)", "batterie": 25, "ac": 7 },
+
+    { "id": "fiat-500e-24", "marque": "Fiat", "modele": "500e", "version": "24 kWh", "batterie": 21.3, "ac": 11 },
+    { "id": "fiat-500e-42", "marque": "Fiat", "modele": "500e", "version": "42 kWh", "batterie": 37.3, "ac": 11 },
+    { "id": "fiat-600e-54", "marque": "Fiat", "modele": "600e", "version": "54 kWh", "batterie": 51, "ac": 11 },
+
+    { "id": "hyundai-kona-39", "marque": "Hyundai", "modele": "Kona Electric", "version": "39 kWh (2018-2023)", "batterie": 39.2, "ac": 7.2 },
+    { "id": "hyundai-kona-64", "marque": "Hyundai", "modele": "Kona Electric", "version": "64 kWh (2018-2023)", "batterie": 64, "ac": 7.2 },
+    { "id": "hyundai-kona2-48", "marque": "Hyundai", "modele": "Kona Electric", "version": "48 kWh (2023-)", "batterie": 48.4, "ac": 11 },
+    { "id": "hyundai-kona2-65", "marque": "Hyundai", "modele": "Kona Electric", "version": "65 kWh (2023-)", "batterie": 65.4, "ac": 11 },
+    { "id": "hyundai-ioniq5-58", "marque": "Hyundai", "modele": "Ioniq 5", "version": "58 kWh", "batterie": 58, "ac": 11 },
+    { "id": "hyundai-ioniq5-77", "marque": "Hyundai", "modele": "Ioniq 5", "version": "77 kWh", "batterie": 74, "ac": 11 },
+    { "id": "hyundai-ioniq5-84", "marque": "Hyundai", "modele": "Ioniq 5", "version": "84 kWh (2024-)", "batterie": 80, "ac": 11 },
+    { "id": "hyundai-inster-42", "marque": "Hyundai", "modele": "Inster", "version": "42 kWh", "batterie": 42, "ac": 11 },
+    { "id": "hyundai-inster-49", "marque": "Hyundai", "modele": "Inster", "version": "49 kWh", "batterie": 49, "ac": 11 },
+
+    { "id": "jeep-avenger-54", "marque": "Jeep", "modele": "Avenger", "version": "54 kWh", "batterie": 51, "ac": 11 },
+
+    { "id": "kia-eniro-64", "marque": "Kia", "modele": "e-Niro", "version": "64 kWh (2019-2022)", "batterie": 64, "ac": 7.2 },
+    { "id": "kia-niro-65", "marque": "Kia", "modele": "Niro EV", "version": "65 kWh (2022-)", "batterie": 64.8, "ac": 11 },
+    { "id": "kia-ev3-58", "marque": "Kia", "modele": "EV3", "version": "58 kWh", "batterie": 58.3, "ac": 11 },
+    { "id": "kia-ev3-81", "marque": "Kia", "modele": "EV3", "version": "81 kWh", "batterie": 81.4, "ac": 11 },
+    { "id": "kia-ev6-77", "marque": "Kia", "modele": "EV6", "version": "77 kWh", "batterie": 74, "ac": 11 },
+
+    { "id": "leapmotor-t03", "marque": "Leapmotor", "modele": "T03", "version": "37 kWh", "batterie": 36, "ac": 6.6 },
+
+    { "id": "mercedes-eqa-67", "marque": "Mercedes", "modele": "EQA", "version": "67 kWh", "batterie": 66.5, "ac": 11 },
+
+    { "id": "mg-mg4-51", "marque": "MG", "modele": "MG4", "version": "51 kWh (Standard)", "batterie": 50.8, "ac": 6.6 },
+    { "id": "mg-mg4-64", "marque": "MG", "modele": "MG4", "version": "64 kWh", "batterie": 61.7, "ac": 11 },
+    { "id": "mg-mg4-77", "marque": "MG", "modele": "MG4", "version": "77 kWh (Extended Range)", "batterie": 74.4, "ac": 11 },
+    { "id": "mg-zs-51", "marque": "MG", "modele": "ZS EV", "version": "51 kWh", "batterie": 49, "ac": 7 },
+    { "id": "mg-zs-72", "marque": "MG", "modele": "ZS EV", "version": "72 kWh", "batterie": 68.3, "ac": 11 },
+
+    { "id": "nissan-leaf-40", "marque": "Nissan", "modele": "Leaf", "version": "40 kWh", "batterie": 39, "ac": 6.6 },
+    { "id": "nissan-leaf-62", "marque": "Nissan", "modele": "Leaf", "version": "62 kWh (e+)", "batterie": 59, "ac": 6.6 },
+    { "id": "nissan-ariya-63", "marque": "Nissan", "modele": "Ariya", "version": "63 kWh", "batterie": 63, "ac": 7.4 },
+    { "id": "nissan-ariya-87", "marque": "Nissan", "modele": "Ariya", "version": "87 kWh", "batterie": 87, "ac": 7.4 },
+
+    { "id": "opel-corsa-50", "marque": "Opel", "modele": "Corsa", "version": "50 kWh (Corsa-e, 2020-2023)", "batterie": 46.3, "ac": 7.4 },
+    { "id": "opel-corsa-51", "marque": "Opel", "modele": "Corsa", "version": "51 kWh (Corsa Electric, 2023-)", "batterie": 48.1, "ac": 7.4 },
+
+    { "id": "peugeot-e208-50", "marque": "Peugeot", "modele": "e-208", "version": "50 kWh (2019-2023)", "batterie": 46.3, "ac": 7.4 },
+    { "id": "peugeot-e208-51", "marque": "Peugeot", "modele": "e-208", "version": "51 kWh (2023-2024)", "batterie": 48.1, "ac": 7.4 },
+    { "id": "peugeot-e208-54", "marque": "Peugeot", "modele": "e-208", "version": "54 kWh (2024-)", "batterie": 51, "ac": 7.4 },
+    { "id": "peugeot-e2008-50", "marque": "Peugeot", "modele": "e-2008", "version": "50 kWh (2020-2023)", "batterie": 46.3, "ac": 7.4 },
+    { "id": "peugeot-e2008-54", "marque": "Peugeot", "modele": "e-2008", "version": "54 kWh (2023-)", "batterie": 51, "ac": 7.4 },
+    { "id": "peugeot-e308-54", "marque": "Peugeot", "modele": "e-308", "version": "54 kWh", "batterie": 51, "ac": 7.4 },
+    { "id": "peugeot-e3008-73", "marque": "Peugeot", "modele": "e-3008", "version": "73 kWh", "batterie": 73, "ac": 11 },
+    { "id": "peugeot-e3008-98", "marque": "Peugeot", "modele": "e-3008", "version": "98 kWh (Grande Autonomie)", "batterie": 96.9, "ac": 11 },
+    { "id": "peugeot-e5008-73", "marque": "Peugeot", "modele": "e-5008", "version": "73 kWh", "batterie": 73, "ac": 11 },
+
+    { "id": "polestar-2-69", "marque": "Polestar", "modele": "2", "version": "69 kWh", "batterie": 67, "ac": 11 },
+    { "id": "polestar-2-82", "marque": "Polestar", "modele": "2", "version": "82 kWh", "batterie": 79, "ac": 11 },
+
+    { "id": "renault-zoe-22", "marque": "Renault", "modele": "Zoé", "version": "22 kWh (2013-2016)", "batterie": 22, "ac": 22 },
+    { "id": "renault-zoe-41", "marque": "Renault", "modele": "Zoé", "version": "41 kWh (ZE40, 2017-2019)", "batterie": 41, "ac": 22 },
+    { "id": "renault-zoe-52", "marque": "Renault", "modele": "Zoé", "version": "52 kWh (ZE50 R110 / R135, 2019-2024)", "batterie": 52, "ac": 22 },
+    { "id": "renault-twingo-22", "marque": "Renault", "modele": "Twingo E-Tech", "version": "22 kWh (2020-2024)", "batterie": 21.4, "ac": 22 },
+    { "id": "renault-r5-40", "marque": "Renault", "modele": "5 E-Tech", "version": "40 kWh", "batterie": 40, "ac": 11 },
+    { "id": "renault-r5-52", "marque": "Renault", "modele": "5 E-Tech", "version": "52 kWh", "batterie": 52, "ac": 11 },
+    { "id": "renault-r4-40", "marque": "Renault", "modele": "4 E-Tech", "version": "40 kWh", "batterie": 40, "ac": 11 },
+    { "id": "renault-r4-52", "marque": "Renault", "modele": "4 E-Tech", "version": "52 kWh", "batterie": 52, "ac": 11 },
+    { "id": "renault-megane-40", "marque": "Renault", "modele": "Megane E-Tech", "version": "40 kWh (EV40)", "batterie": 40, "ac": 7.4 },
+    { "id": "renault-megane-60", "marque": "Renault", "modele": "Megane E-Tech", "version": "60 kWh (EV60)", "batterie": 60, "ac": 22 },
+    { "id": "renault-scenic-60", "marque": "Renault", "modele": "Scenic E-Tech", "version": "60 kWh", "batterie": 60, "ac": 11 },
+    { "id": "renault-scenic-87", "marque": "Renault", "modele": "Scenic E-Tech", "version": "87 kWh", "batterie": 87, "ac": 11 },
+    { "id": "renault-kangoo-45", "marque": "Renault", "modele": "Kangoo E-Tech", "version": "45 kWh", "batterie": 45, "ac": 11 },
+
+    { "id": "skoda-enyaq-60", "marque": "Skoda", "modele": "Enyaq", "version": "62 kWh (60)", "batterie": 58, "ac": 11 },
+    { "id": "skoda-enyaq-85", "marque": "Skoda", "modele": "Enyaq", "version": "82 kWh (80, 85)", "batterie": 77, "ac": 11 },
+    { "id": "skoda-elroq-50", "marque": "Skoda", "modele": "Elroq", "version": "55 kWh (50)", "batterie": 52, "ac": 11 },
+    { "id": "skoda-elroq-85", "marque": "Skoda", "modele": "Elroq", "version": "82 kWh (85)", "batterie": 77, "ac": 11 },
+
+    { "id": "smart-1-66", "marque": "Smart", "modele": "#1", "version": "66 kWh", "batterie": 62, "ac": 22 },
+
+    { "id": "tesla-m3-sr", "marque": "Tesla", "modele": "Model 3", "version": "Propulsion (60 kWh)", "batterie": 57.5, "ac": 11 },
+    { "id": "tesla-m3-lr", "marque": "Tesla", "modele": "Model 3", "version": "Grande Autonomie (75-79 kWh)", "batterie": 75, "ac": 11 },
+    { "id": "tesla-my-sr", "marque": "Tesla", "modele": "Model Y", "version": "Propulsion (60 kWh)", "batterie": 57.5, "ac": 11 },
+    { "id": "tesla-my-lr", "marque": "Tesla", "modele": "Model Y", "version": "Grande Autonomie (75-79 kWh)", "batterie": 75, "ac": 11 },
+
+    { "id": "toyota-bz4x-64", "marque": "Toyota", "modele": "bZ4X", "version": "64 kWh", "batterie": 64, "ac": 6.6 },
+
+    { "id": "volkswagen-eup-37", "marque": "Volkswagen", "modele": "e-Up!", "version": "37 kWh (2019-2023)", "batterie": 32.3, "ac": 7.2 },
+    { "id": "volkswagen-id3-45", "marque": "Volkswagen", "modele": "ID.3", "version": "45 kWh (Pure)", "batterie": 45, "ac": 7.2 },
+    { "id": "volkswagen-id3-58", "marque": "Volkswagen", "modele": "ID.3", "version": "58 kWh (Pro)", "batterie": 58, "ac": 11 },
+    { "id": "volkswagen-id3-77", "marque": "Volkswagen", "modele": "ID.3", "version": "77 kWh (Pro S)", "batterie": 77, "ac": 11 },
+    { "id": "volkswagen-id4-52", "marque": "Volkswagen", "modele": "ID.4", "version": "52 kWh (Pure)", "batterie": 52, "ac": 11 },
+    { "id": "volkswagen-id4-77", "marque": "Volkswagen", "modele": "ID.4", "version": "77 kWh (Pro)", "batterie": 77, "ac": 11 },
+
+    { "id": "volvo-ex30-51", "marque": "Volvo", "modele": "EX30", "version": "51 kWh", "batterie": 49, "ac": 11 },
+    { "id": "volvo-ex30-69", "marque": "Volvo", "modele": "EX30", "version": "69 kWh", "batterie": 64, "ac": 11 }
+  ]
+}

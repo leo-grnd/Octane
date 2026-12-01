@@ -1013,7 +1013,11 @@ function renderTempoChip(data) {
     `<span class="tempo-chip-price">${(price * 100).toFixed(2).replace('.', ',')} c€/kWh en ce moment (heures ${slot.hc ? 'creuses' : 'pleines'})</span>`;
   $tempoChip.hidden = false;
 }
-if (typeof Tempo !== 'undefined' && $tempoChip) Tempo.load({ onData: renderTempoChip });
+// Pas de pastille pour qui a indiqué un autre contrat sur Borne maison.
+const tempoSubscriber = (() => {
+  try { return (JSON.parse(localStorage.getItem('octane-maison')) || {}).contrat !== 'autre'; } catch { return true; }
+})();
+if (typeof Tempo !== 'undefined' && $tempoChip && tempoSubscriber) Tempo.load({ onData: renderTempoChip });
 
 // ===== Préférences, lien de partage, dernière recherche =====
 // Filtres et tri retenus d'une visite à l'autre ; l'URL les porte pour le

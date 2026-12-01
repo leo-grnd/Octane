@@ -381,7 +381,9 @@ régénérer qu'elle). Le script vérifie les dimensions de chaque image produit
 | `index.html` · `app.js` · `style.css` | L'outil : appels API, rendu, cache, historique |
 | `electrique.html` · `.css` · `.js` | Bornes de recharge publiques autour d'un lieu (base IRVE via ODRE) : tri au plus proche ou au plus rapide, filtres de prise et de puissance, liste, carte et fiche détail |
 | `ev-tarifs.js` | Lecture des prix publiés par les bornes et tarifs de référence des grands réseaux (datés) — **seul fichier à retoucher quand un réseau change ses prix** |
-| `borne-maison.html` · `.css` · `.js` | Option Tempo d'EDF : couleur de la journée en cours et de la suivante, prix du kWh en ce moment, conseil, grille, quotas et calendrier de la saison |
+| `borne-maison.html` · `.css` · `.js` | Recharge à la maison : bascule « Option Tempo / Autre contrat » ; à l'option Tempo, couleur de la journée en cours et de la suivante, prix du kWh en ce moment, conseil, grille, quotas et calendrier de la saison ; simulateur de recharge (voiture, charge de départ et d'arrivée, borne, tarif) |
+| `recharge.js` | Calculs du simulateur : énergie, durée, coût heure par heure (Tempo, Base, heures creuses saisies, prix libre) et grille du tarif réglementé hors Tempo — **à retoucher avec `tempo.js` quand EDF change ses tarifs** |
+| `data/ev/vehicules.json` | Catalogue des voitures du simulateur : capacité utile de la batterie et charge AC maximale de chaque version |
 | `tempo.js` | Couleurs Tempo (api-couleur-tempo.fr), cache, règles horaires (journée de 6 h à 6 h, heure de Paris) et grille tarifaire datée — **seul fichier à retoucher quand EDF change ses tarifs** ; partagé avec la page Électrique (pastille du jour) |
 | `core.js` | Socle commun des pages outils, chargé avant le script de la page : échappement, barre d'état, erreurs lisibles, cache, géocodage, champ adresse (autocomplétion, recherches récentes, géolocalisation), fond de carte, bandeau hors ligne, service worker |
 | `alertes.html` · `.css` · `.js` | Composition d'une alerte quotidienne + aperçu du jour — **en sommeil** : aucun lien n'y mène, hors sitemap, `noindex` |
@@ -412,6 +414,7 @@ régénérer qu'elle). Le script vérifie les dimensions de chaque image produit
 | `scripts/send-alerts.mjs` | Envoi des alertes quotidiennes (Node, sans dépendance) |
 | `scripts/test-ev-tarifs.mjs` | Test de la lecture des prix des bornes, sur des chaînes réelles de la base : `node --test scripts/test-ev-tarifs.mjs` |
 | `scripts/test-tempo.mjs` | Test des règles horaires de Tempo (journée de 6 h à 6 h, heure de Paris, changements d'heure) : `node --test scripts/test-tempo.mjs` |
+| `scripts/test-recharge.mjs` | Test du simulateur de recharge (énergie, durée, coût heure par heure, scénarios) : `node --test scripts/test-recharge.mjs` |
 | `data/alerts/state.json` | Prix de la veille + anti-doublon (empreintes, écrit par la CI) |
 | `.github/workflows/build-brands.yml` | Cron mensuel GHA (marques) |
 | `.github/workflows/build-stations.yml` | Cron mensuel GHA (noms, enseignes et adresses officiels) |

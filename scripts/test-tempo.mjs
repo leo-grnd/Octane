@@ -56,7 +56,11 @@ test('grille et couleurs', () => {
 
 test('contrôle de la grille avec le prix renvoyé par l\'API', () => {
   assert.equal(T.checkGrid({ now: { codeCouleur: 2, codeHoraire: 1, tarifKwh: 0.1921, libTarif: 'Blanc-HP' } }), null);
-  assert.equal(T.checkGrid({ now: { codeCouleur: 1, codeHoraire: 2, tarifKwh: 0.1356, libTarif: 'Bleu-HC' } }), null);
+  // Réponses réelles de /now : codeHoraire 1 en heures pleines, 0 en heures
+  // creuses (une fausse alerte s'affichait chaque soir avant la correction).
+  assert.equal(T.checkGrid({ now: { codeCouleur: 2, codeHoraire: 0, tarifKwh: 0.1536, libTarif: 'Blanc-HC' } }), null);
+  assert.equal(T.checkGrid({ now: { codeCouleur: 1, codeHoraire: 0, tarifKwh: 0.1356 } }), null);
+  assert.equal(T.checkGrid({ now: { codeCouleur: 3, codeHoraire: 1, tarifKwh: 0.7295 } }), null);
   const gap = T.checkGrid({ now: { codeCouleur: 3, codeHoraire: 1, tarifKwh: 0.75, libTarif: 'Rouge-HP' } });
   assert.deepEqual(gap, { api: 0.75, ours: 0.7295, label: 'Rouge-HP' });
   assert.equal(T.checkGrid({ now: null }), null);

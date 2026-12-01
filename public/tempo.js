@@ -170,7 +170,10 @@
   function checkGrid(data) {
     const n = data && data.now;
     if (!n || typeof n.tarifKwh !== 'number' || !COLORS[n.codeCouleur]) return null;
-    const ours = priceFor(n.codeCouleur, n.codeHoraire === 2);
+    // Créneau : le libellé (« Blanc-HC ») d'abord, plus parlant que le code
+    // (relevé en décembre 2026 : 1 = heures pleines, 0 = heures creuses).
+    const hc = /-HC$/i.test(n.libTarif || '') || (!/-HP$/i.test(n.libTarif || '') && n.codeHoraire !== 1);
+    const ours = priceFor(n.codeCouleur, hc);
     return Math.abs(ours - n.tarifKwh) > 0.001 ? { api: n.tarifKwh, ours, label: n.libTarif } : null;
   }
 

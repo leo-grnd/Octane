@@ -378,7 +378,8 @@ régénérer qu'elle). Le script vérifie les dimensions de chaque image produit
 
 | Fichier | Rôle |
 |--|--|
-| `index.html` · `app.js` · `style.css` | L'outil : géocodage, appels API, rendu, cache, historique |
+| `index.html` · `app.js` · `style.css` | L'outil : appels API, rendu, cache, historique |
+| `core.js` | Socle commun des pages outils, chargé avant le script de la page : échappement, barre d'état, erreurs lisibles, cache, géocodage, champ adresse (autocomplétion, recherches récentes, géolocalisation), fond de carte, bandeau hors ligne, service worker |
 | `alertes.html` · `.css` · `.js` | Composition d'une alerte quotidienne + aperçu du jour — **en sommeil** : aucun lien n'y mène, hors sitemap, `noindex` |
 | `comment-ca-marche.html` · `.css` · `.js` | Page d'explication et ses animations |
 | `mentions-legales.html` · `.css` | Mentions légales (LCEN), confidentialité (RGPD), licences, conditions d'utilisation |
